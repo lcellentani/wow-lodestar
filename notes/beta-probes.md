@@ -72,6 +72,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P58 | threat pins on both maps | [~] | 2026-11-15 | live; 1-8 pass, overlaps fixed; 9 pending |
 | P59 | instance marker APIs | [x] | 2026-11-15 | live; all present, motion-only mouse works in combat; no fog of war in Stormwind |
 | P60 | instance markers | [~] | 2026-11-22 | live; 1-8 pass after two fixes; 9 and the city rule's negative case pending |
+| P61 | zone Tooltip APIs | [~] | 2026-11-29 | live; 1 passes; 2-4 pending |
 
 ## Confirmed APIs
 
@@ -120,6 +121,7 @@ APIs whose output is recorded below. Each one also goes into `read_globals` in `
 | `ChatFontNormal` | P28 | global font object |
 | Script names `OnDragStart`, `OnDragStop`, `OnEscapePressed` | P28 | `SetScript` accepts them |
 | `GetQuestGreenRange` | P8 | **missing** |
+| `WorldMapFrame.ScrollContainer:IsMouseOver` | P61 | `true` over the map canvas (zones, sea, threat pins), `false` over the quest log, title bar and continent selection |
 
 ## Design probes (no addon needed)
 
@@ -1862,6 +1864,13 @@ Checklist in `notes/spec-5.6-instances.md`. Result (2026-11-22, live, other addo
 - 7 passes: `/ls toggle Instances` removes only the markers and brings them back on the open map.
 - 8 passes: in combat, small and maximized map, hovering markers and resizing: no error, no blocked action.
 - 9 pending: vanilla entrance positions are checked in play, as characters reach them (`notes/todo-p60-pending-checks.md`).
+
+### P61: zone Tooltip APIs (M5 step 5.7)
+
+Commands in `notes/spec-5.7-skull-pins-tooltip.md`.
+
+- 1 passes (2026-11-29, live; Chattynator on, which does not affect the result; small map, the command in a macro on a key; screenshot 103739): `WorldMapFrame.ScrollContainer:IsMouseOver()` printed `true` over a zone, `false` over the quest log panel, `false` over the title bar, `false` over the continent selection, `true` over the map where no zone is, `true` over the Arathi Highlands threat pin's skull. The canvas test hides the Tooltip over the panels around the map, the continent selection included; over sea and edges `GetMapInfoAtPosition` decides; the mouse-free skull counts as canvas.
+- 2-4 pending.
 
 ### P63: the release pipeline (release step)
 
