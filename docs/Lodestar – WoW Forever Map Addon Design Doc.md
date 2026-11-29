@@ -331,7 +331,7 @@ Classic Era maps do not show a tooltip when hovering a zone, only a one-line nam
 
 - **Where:** continent maps only. On zone maps the whole map is one zone, and instance pins already have their own tooltips.
 - **Finding the hovered zone:** on each map tick (see "Map tick" in Architecture), read the cursor with `WorldMapFrame.ScrollContainer:GetNormalizedCursorPosition()` and ask `C_Map.GetMapInfoAtPosition(currentMapID, x, y)`. Only redraw the tooltip when the hovered zone changes, so the tooltip is not rebuilt ten times a second.
-- **Tooltip frame:** its own frame, `LodestarTooltip`, made with `CreateFrame("GameTooltip", "LodestarTooltip", UIParent, "GameTooltipTemplate")` and anchored to the cursor. It is separate from `GameTooltip`, so it never fights Blizzard or other addons over the shared tooltip. Instance pins keep using `GameTooltip`; while an instance pin is hovered, `LodestarTooltip` hides.
+- **Tooltip frame:** its own frame, `LodestarTooltip`, made with `CreateFrame("GameTooltip", "LodestarTooltip", UIParent, "GameTooltipTemplate")` and anchored to the cursor. It is separate from `GameTooltip`, so it never fights Blizzard or other addons over the shared tooltip. Instance pins keep using `GameTooltip`; while any pin on the map shows `GameTooltip` (its owner is inside `WorldMapFrame`: our instance pins, Blizzard's or another addon's), `LodestarTooltip` hides (2026-11-29).
 - **Contents:**
   1. Zone name (from `C_Map.GetMapInfo`), with the game's Alliance or Horde icon at its right, top right of the tooltip (2026-11-29); none for Contested.
   2. `Levels min-max`, each end colored as in "Difficulty colors"; `No level data` in grey when no source has a range.
