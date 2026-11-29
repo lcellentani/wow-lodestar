@@ -5,7 +5,7 @@
 | **Spec** | `notes/spec-5.7-skull-pins-tooltip.md` |
 | **Date** | 2026-11-29 |
 | **Status** | Not Started |
-| **Effort** | 3 sessions (your Logic functions and the pin change; the Tooltip module; P62 in game) |
+| **Effort** | 3 sessions: Phases 1-2 (your Logic functions, the pin change); Phase 3 (the Tooltip module); Phase 4 (P62 in game, with the docs wrap-up right after) |
 
 ---
 
@@ -105,10 +105,11 @@ Also deferred: any fix for pins that draw their own tooltip frame (P62 only look
   - `"Alliance"` gives `UI-HUD-UnitFrame-SmallCircle-Alliance`;
   - `"Horde"` gives `UI-HUD-UnitFrame-SmallCircle-Horde`;
   - anything else gives `nil`.
-- Optional: `Logic.FormatLevelsLine(min, max, codeFor)` returning `Levels <range>`, or `nil` when `min` is `nil`. If you skip it, the module builds the line itself.
+- Optional, as in the spec: `Logic.FormatLevelsLine(min, max, codeFor)` returning `Levels ` followed by `FormatLevelRange(min, max, codeFor)`, or `No level data` when `min` is `nil`. The module colors the `No level data` line grey. If you skip the function, the module builds the line itself.
 
 **Acceptance Criteria:**
 - Each faction value, plus `""` and an unknown string, has a test.
+- If `FormatLevelsLine` is written: tests for a range, a single level (`min == max`) and `nil` min.
 - `FactionColor("")` and `FactionIcon("Contested")` return `nil`.
 - `scripts/check.ps1` passes.
 
@@ -164,8 +165,12 @@ The tasks in this phase land together: the mixin, the templates and the module c
 - Remove `tab_art`, `shadow_tab_art`, the tab sizes and slices, and the tab drawing in the preview from the script. Update its header.
 
 **Acceptance Criteria:**
-- The script runs and writes only the disc, skull and disc-shadow files, byte-identical to the ones in `Media/`.
+- The script runs and writes only the disc, skull and disc-shadow textures. Those are byte-identical to the ones in `Media/`. The preview image is expected to differ, since it no longer draws a tab.
 - `git grep threat-tab` and `git grep shadow-tab` find nothing outside `notes/` and `docs/`.
+- A local package build passes the Media check:
+  - run the packager dry run from Git Bash (`tools/packager/release.sh -d -z`, design doc "Releasing");
+  - run `scripts/check-package.ps1` on the built `Lodestar` folder it writes under `.release/`;
+  - the check finds no missing and no unreferenced Media file.
 
 **Rollback:** git revert the Phase 2 commit(s).
 
@@ -213,10 +218,10 @@ The tasks in this phase land together: the mixin, the templates and the module c
   - hide the separator;
   - `SetOwner(UIParent, "ANCHOR_CURSOR")`;
   - the lines in the spec's order:
-    1. the name, as a double line with `|A:<FactionIcon>:16:16|a` on the right when there is an icon;
-    2. `Levels` (not for cities), or `No level data` in grey;
-    3. the faction in `FactionColor`, left out for `""`;
-    4. if the zone (for a city, its `zone`) is entered, or reveal is on, and `InstancesOfZone` returns rows: an empty line with the separator anchored across it (`LodestarTooltipTextLeftN`), then one double line per row with `FormatInstanceDetail`.
+    1. the name, as a double line with `|A:<FactionIcon>:16:16|a` on the right when `FactionIcon` returns an atlas; a plain line otherwise;
+    2. not for cities: `Levels` in white followed by `FormatLevelRange(min, max, ns.LevelColorCode)`, or `No level data` in grey when `min` is `nil` (through `FormatLevelsLine` if you wrote it);
+    3. the faction in `FactionColor`, left out when `FactionColor` returns `nil` (`""`, `nil` for a map with no row in `ns.Zones` or the overrides, or an unknown value). The icon on line 1 follows the same rule;
+    4. if the zone (for a city, its `zone`) is entered, or reveal is on, and `InstancesOfZone` returns rows: an empty line with the separator across it, then one double line per row with `FormatInstanceDetail`. The separator's left and right sides are anchored to the tooltip's edges, inset to the text padding, so it spans any tooltip width; it is centered vertically on that line's `LodestarTooltipTextLeftN`.
 - **`PLAYER_LEVEL_UP`:** rebuild the current zone if one is shown.
 - **`.toc`:** `Modules\Tooltip.lua` after `Modules\Instances.lua`.
 
@@ -252,7 +257,7 @@ The tasks in this phase land together: the mixin, the templates and the module c
 - Each spec point 1-5 maps to at least one P62 check.
 - Each command is in its own code block and under 255 characters.
 
-**Rollback:** git revert the Phase 3 commit(s). Phase 2 stands on its own.
+**Rollback:** git revert the Phase 3 commit(s) together with Phase 2's. Phase 2 alone leaves pins with no range shown anywhere, and the spec ships the two together, so it is never released without Phase 3.
 
 ---
 
@@ -310,6 +315,7 @@ The tasks in this phase land together: the mixin, the templates and the module c
 | `Modules/Instances.lua` | City branch uses the helper | −3 | Low |
 | `Modules/Tooltip.lua` | **New:** the zone Tooltip module | ~170 | Medium |
 | `Lodestar.toc` | Tooltip module line | +1 | Low |
+| `.luacheckrc` | Conditional: only for an API newly used (Tasks 3.2, 4.1) | ~+2 | Low |
 | `notes/spec-5.7-skull-pins-tooltip.md`, `notes/beta-probes.md`, design doc, `CLAUDE.md` | P62 checklist and results, status | — | Low |
 
 ---
@@ -328,7 +334,7 @@ The tasks in this phase land together: the mixin, the templates and the module c
 ### Integration
 - [ ] `/ls toggle Tooltip` removes and restores it with the map open (P62 8).
 - [ ] No error and no blocked action in combat (P62 4).
-- [ ] `scripts/check-package.ps1` on a dry-run build: no missing Media file.
+- [ ] `scripts/check-package.ps1` on the packager dry-run build: no missing or unreferenced Media file (Task 2.3).
 
 ### Regression
 - [ ] Instance markers still appear only on discovered entrances; the Stockade rule is unchanged (Task 3.1).
