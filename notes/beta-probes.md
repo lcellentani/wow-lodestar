@@ -72,7 +72,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P58 | threat pins on both maps | [~] | 2026-11-15 | live; 1-8 pass, overlaps fixed; 9 pending |
 | P59 | instance marker APIs | [x] | 2026-11-15 | live; all present, motion-only mouse works in combat; no fog of war in Stormwind |
 | P60 | instance markers | [~] | 2026-11-22 | live; 1-8 pass after two fixes; 9 and the city rule's negative case pending |
-| P61 | zone Tooltip APIs | [~] | 2026-11-29 | live; 1-2 pass; 3 all cities have small areas, skull pending; 4-5 pending |
+| P61 | zone Tooltip APIs | [~] | 2026-11-29 | live; 1-3 pass (all cities have small areas); 4-5 pending |
 
 ## Confirmed APIs
 
@@ -1871,7 +1871,7 @@ Commands in `notes/spec-5.7-skull-pins-tooltip.md`.
 
 - 1 passes (2026-11-29, live; Chattynator on, which does not affect the result; small map, the command in a macro on a key; screenshot 103739): `WorldMapFrame.ScrollContainer:IsMouseOver()` printed `true` over a zone, `false` over the quest log panel, `false` over the title bar, `false` over the continent selection, `true` over the map where no zone is, `true` over the Arathi Highlands threat pin's skull. The canvas test hides the Tooltip over the panels around the map, the continent selection included; over sea and edges `GetMapInfoAtPosition` decides; the mouse-free skull counts as canvas.
 - 2 passes (2026-11-29, live; screenshot 104230): a `GameTooltip` made from `GameTooltipTemplate` with `SetOwner(UIParent, "ANCHOR_CURSOR")` follows the cursor with no help and draws above the world map, small and maximized. On a zone map it overlaps a quest pin's own tooltip; this led to the "any map tooltip wins" rule (check 5).
-- 3 mostly passes (2026-11-29, live; `/ls probe hover` on a key, small map, cursor placed by Blizzard's area title; screenshots 112243, 112717, 112736, 112912, 113259, 113908, 114031, 114103). Every capital has a hover area of its own on its continent; each is small, with the zone all around it:
+- 3 passes (2026-11-29, live; `/ls probe hover` on a key, small map, cursor placed by Blizzard's area title; screenshots 112243, 112717, 112736, 112912, 113259, 113908, 114031, 114103). Every capital has a hover area of its own on its continent; each is small, with the zone all around it:
 
 | City | Continent | Returned as the city at | Zone next to it |
 | --- | --- | --- | --- |
@@ -1882,7 +1882,7 @@ Commands in `notes/spec-5.7-skull-pins-tooltip.md`.
 | Thunder Bluff 1456 | 1414 | 46.1-46.3, 57.2 | Mulgore at 46.1, 56.5 and 47.3, 58.1 |
 | Orgrimmar 1454 | 1414 | 57.7-58.3, 45.4-46.5 | Durotar from about y 47.3 |
 
-  Ironforge's area is a few pixels, Darnassus and Orgrimmar about 1 % of the map each way. Blizzard's area title and `GetMapInfoAtPosition` do not always change at the same spot near a city's edge (title on the city, lookup on the zone, a pixel or two apart): the title likely uses another test. Over our Deadmines marker the lookup still returns 1436 Westfall. Not yet done: a threat pin's skull. Led to the zone Tooltip listing its city's entrances too (spec 5.7, "Cities").
+  Ironforge's area is a few pixels, Darnassus and Orgrimmar about 1 % of the map each way. Blizzard's area title and `GetMapInfoAtPosition` do not always change at the same spot near a city's edge (title on the city, lookup on the zone, a pixel or two apart): the title likely uses another test. Over our Deadmines marker the lookup still returns 1436 Westfall. Over the Wetlands threat pin's skull (cursor 53.4, 47.2; the pin sits at `labelX, labelY` 53.3, 46.8) the lookup returns 1437 Wetlands: the mouse-free skull lets the zone under it through. Led to the zone Tooltip listing its city's entrances too (spec 5.7, "Cities").
 - 4-5 pending.
 
 ### P63: the release pipeline (release step)
