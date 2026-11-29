@@ -336,7 +336,7 @@ Classic Era maps do not show a tooltip when hovering a zone, only a one-line nam
   1. Zone name (from `C_Map.GetMapInfo`), with the game's Alliance or Horde icon at its right, top right of the tooltip (2026-11-29); none for Contested.
   2. `Levels min-max`, each end colored as in "Difficulty colors"; `No level data` in grey when no source has a range.
   3. Faction: Alliance (blue), Horde (red) or Contested (white: yellow would read as a difficulty color, 2026-11-29).
-  4. After a thin grey separator line (2026-11-29), instances in the zone (the entries of `ns.Instances` whose `map` equals the hovered zone's uiMapID), one line each with name, colored range and kind; the section is left out when there are none, and also when the character has not entered the zone yet, so an unvisited zone does not reveal how many instances it holds *(Claude's call)*.
+  4. After a thin grey separator line (2026-11-29), instances in the zone (the entries of `ns.Instances` whose `map` equals the hovered zone's uiMapID, plus those of the city inside it: capitals have only a small hover area of their own on the continent, P61, so Dun Morogh lists Hall of Thanes; a city's own tooltip lists its own entrance), one line each with name, colored range and kind; the section is left out when there are none, and also when the character has not entered the zone yet, so an unvisited zone does not reveal how many instances it holds *(Claude's call)*.
 - **Hide** when the cursor leaves the map canvas, moves over a part of the continent with no zone, or the map closes.
 - Uses the same `ns.GetZoneInfo` lookup as ZoneLabels, so there is no second source of truth.
 
