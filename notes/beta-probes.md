@@ -72,7 +72,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P58 | threat pins on both maps | [~] | 2026-11-15 | live; 1-8 pass, overlaps fixed; 9 pending |
 | P59 | instance marker APIs | [x] | 2026-11-15 | live; all present, motion-only mouse works in combat; no fog of war in Stormwind |
 | P60 | instance markers | [~] | 2026-11-22 | live; 1-8 pass after two fixes; 9 and the city rule's negative case pending |
-| P61 | zone Tooltip APIs | [~] | 2026-11-29 | live; 1-3 pass (all cities have small areas); 4 passes (portrait atlases `UI-HUD-UnitFrame-SmallCircle-*`); 5 pending |
+| P61 | zone Tooltip APIs | [x] | 2026-11-29 | live; all pass; cities have small hover areas; faction icons are the portrait atlases `UI-HUD-UnitFrame-SmallCircle-*` |
 
 ## Confirmed APIs
 
@@ -123,6 +123,7 @@ APIs whose output is recorded below. Each one also goes into `read_globals` in `
 | `GetQuestGreenRange` | P8 | **missing** |
 | `WorldMapFrame.ScrollContainer:IsMouseOver` | P61 | `true` over the map canvas (zones, sea, threat pins), `false` over the quest log, title bar and continent selection |
 | Atlases `UI-HUD-UnitFrame-SmallCircle-Alliance`, `-Horde` | P61 | the portrait's faction icons; inline in tooltip text as `\|A:<atlas>:16:16\|a` |
+| `GameTooltip:IsShown`, `GameTooltip:GetOwner`, frame `GetParent` | P61 | the owner of a map pin's tooltip leads to `WorldMapFrame` through `GetParent`; `GetOwner` is `nil` once the tooltip hides |
 
 ## Design probes (no addon needed)
 
@@ -1888,7 +1889,7 @@ Commands in `notes/spec-5.7-skull-pins-tooltip.md`.
   - The first portrait probe read `PlayerFrameContentContextual.PVPIcon`: an object, `GetAtlas` and `GetTexture` both `nil`. `/fstack` over the portrait's lion shows Forever's own layout: `PlayerFrame.PlayerFrameContent.PlayerFrameContentMain.PvpBackgroundIcon`, next to `LevelBackgroundCircle`. It is a `Texture` with atlas `UI-HUD-UnitFrame-SmallCircle-Alliance` (file 8036209).
   - `C_Texture.GetAtlasInfo` knows `UI-HUD-UnitFrame-SmallCircle-Alliance` and `-Horde` (`true true`); inline in a tooltip line with `\124A:<atlas>:16:16\124a` both draw at the same size, cleanly cropped: the lion banner and the red Horde symbol, readable at 16 px.
   - Also tried: the Mainline atlases `UI-HUD-UnitFrame-Player-PVP-AllianceIcon` / `-HordeIcon` exist and draw inline (gold-rimmed crest, dark red disc, not what the portrait shows). The Classic files `Interface\TargetingFrame\UI-PVP-Alliance` / `-Horde` hold the same crest and disc in about the top-left 60 % of the file, so inline at 16 px with `\124T...\124t` the emblem shrinks to a dot.
-- 5 pending.
+- 5 passes (2026-11-29, live, continent map, the command in a macro on a key; screenshot 120420): over one of our instance markers `tip true nil inMap true 3` (the owner is an unnamed pin three parents below `WorldMapFrame`), over an empty spot `tip false nil inMap false 0` (the owner is cleared when the tooltip hides). No Blizzard pin with a tooltip was found on the continent maps. `GameTooltip:IsShown`, `GameTooltip:GetOwner` and `GetParent` work: the zone Tooltip can tell a map pin's tooltip from anything else.
 
 ### P63: the release pipeline (release step)
 
