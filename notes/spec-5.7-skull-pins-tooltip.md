@@ -1,6 +1,6 @@
 # M5 step 5.7: skull-only threat pins and the zone Tooltip
 
-Status: Draft, written 2026-11-22. Two decisions confirmed by the user the same day: the Tooltip follows the cursor, and the work is split as in step 5.6 (below). The open questions at the end need answers before the plan. Probe numbers reserved: **P61** (API checks, before any code) and **P62** (the step in game).
+Status: Draft, written 2026-11-22. Two decisions confirmed by the user the same day: the Tooltip follows the cursor, and the work is split as in step 5.6 (below). The three open questions at the end were answered on 2026-11-29; P61 comes next, then the plan. Probe numbers reserved: **P61** (API checks, before any code) and **P62** (the step in game).
 Design doc reference: "Feature set" (Two map sizes, Discovery), "Difficulty colors", "Tooltip" and "ThreatOverlay" (Module specs, including the 2026-11-22 note), "Map tick" and "No taint" (Architecture).
 
 ## What this step is for
@@ -50,7 +50,8 @@ What should be true afterwards, in game:
   1. The zone's name (`C_Map.GetMapInfo(id).name`), in the tooltip's title font. For an Alliance or Horde zone the line is a double line with the game's faction icon as its right text, inline at 16 px (`|A...|a` or `|T...|t`, whichever P61 check 4 shows works), so the icon sits top right. No icon for Contested (the game has none) or `""`.
   2. `Levels 18-34` on one line (decided 2026-11-29), `Levels` in white and each end of the range colored for the player's level (`Logic.FormatLevelRange` with `ns.LevelColorCode`, as the instance tooltip); `No level data` in grey when no source has one (Shen'dralas). Left out for cities.
   3. The faction: `Alliance` in blue, `Horde` in red, `Contested` in white (decided 2026-11-29: yellow would match the difficulty yellow on the line above); left out while the faction is `""` (Forever zones not filled in yet).
-  4. The instances, after an empty line: one line per row of `ns.Instances` whose `map` is the hovered zone (or, per P61, a city of that zone), in data order; name on the left in white, `Logic.FormatInstanceDetail` on the right: the same look as the instance pin tooltip. Rows without `x`/`y` are listed too (design doc Data model). The section is left out when there are none, and when the zone has not been entered (`GetExploredMapTextures(zone)` empty, P44; for a city the zone around it), unless `/ls reveal` is on. An unvisited zone does not tell how many instances it holds.
+  4. The instances, after an empty line with a thin grey separator drawn across it (decided 2026-11-29, see "Separator" below): one line per row of `ns.Instances` whose `map` is the hovered zone (or, per P61, a city of that zone), in data order; name on the left in white, `Logic.FormatInstanceDetail` on the right: the same look as the instance pin tooltip. Rows without `x`/`y` are listed too (design doc Data model). The section is left out when there are none, and when the zone has not been entered (`GetExploredMapTextures(zone)` empty, P44; for a city the zone around it), unless `/ls reveal` is on. An unvisited zone does not tell how many instances it holds.
+- **Separator:** one texture on `LodestarTooltip`, created once when the module loads, `SetColorTexture(1, 1, 1, 0.3)` (P50), 1 px tall. Left and right anchored to the tooltip's edges (inset to the text padding), so it spans the tooltip whatever its width; vertically centered on the empty line's font string (`LodestarTooltipTextLeftN`, P17). Shown only with the instance section; hidden at the start of every rebuild, since `ClearLines` does not know about it. P62 checks that it sits centered in the gap.
 - **One source of truth:** ranges and faction from `ns.GetZoneInfo`, as the pins. The "entered a zone" test moves out of `Modules/Instances.lua` into one shared helper so both modules ask the same question.
 
 ### Code split (confirmed 2026-11-22, as in step 5.6)
@@ -69,7 +70,7 @@ Logic functions (names are suggestions; the user may rename):
 
 1. ~~Faction colors.~~ Decided 2026-11-29: blue Alliance, red Horde, white Contested, plus the game's faction icon top right (see "Tooltip: what it shows"). Mock: https://claude.ai/artifact/Y4TBQSgqH4oaDCX9esAj3p
 2. ~~Levels line shape.~~ Decided 2026-11-29: one line, `Levels 18-34`, as in the design doc.
-3. **Instance section header.** Just an empty line before the instances, or a grey `Instances` / `Dungeons` heading?
+3. ~~Instance section header.~~ Decided 2026-11-29: no heading; a thin grey line across the empty line before the instances (options in the mock above).
 
 ## P61: API checks (before any code)
 
