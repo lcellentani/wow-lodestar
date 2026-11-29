@@ -48,7 +48,7 @@ What should be true afterwards, in game:
 - **Frame:** `LodestarTooltip`, `CreateFrame("GameTooltip", "LodestarTooltip", UIParent, "GameTooltipTemplate")` (P17), created once when the module loads, never per tick. `SetOwner(UIParent, "ANCHOR_CURSOR")` so it follows the mouse (confirmed 2026-11-22; to check in P61 that it moves with the cursor without our help).
 - **Lines,** in this order:
   1. The zone's name (`C_Map.GetMapInfo(id).name`), in the tooltip's title font. For an Alliance or Horde zone the line is a double line with the game's faction icon as its right text, inline at 16 px (`|A...|a` or `|T...|t`, whichever P61 check 4 shows works), so the icon sits top right. No icon for Contested (the game has none) or `""`.
-  2. `Levels` and the range with each end colored for the player's level (`Logic.FormatLevelRange` with `ns.LevelColorCode`, as the instance tooltip); `No level data` in grey when no source has one (Shen'dralas). Left out for cities.
+  2. `Levels 18-34` on one line (decided 2026-11-29), `Levels` in white and each end of the range colored for the player's level (`Logic.FormatLevelRange` with `ns.LevelColorCode`, as the instance tooltip); `No level data` in grey when no source has one (Shen'dralas). Left out for cities.
   3. The faction: `Alliance` in blue, `Horde` in red, `Contested` in white (decided 2026-11-29: yellow would match the difficulty yellow on the line above); left out while the faction is `""` (Forever zones not filled in yet).
   4. The instances, after an empty line: one line per row of `ns.Instances` whose `map` is the hovered zone (or, per P61, a city of that zone), in data order; name on the left in white, `Logic.FormatInstanceDetail` on the right: the same look as the instance pin tooltip. Rows without `x`/`y` are listed too (design doc Data model). The section is left out when there are none, and when the zone has not been entered (`GetExploredMapTextures(zone)` empty, P44; for a city the zone around it), unless `/ls reveal` is on. An unvisited zone does not tell how many instances it holds.
 - **One source of truth:** ranges and faction from `ns.GetZoneInfo`, as the pins. The "entered a zone" test moves out of `Modules/Instances.lua` into one shared helper so both modules ask the same question.
@@ -68,7 +68,7 @@ Logic functions (names are suggestions; the user may rename):
 ## Open questions
 
 1. ~~Faction colors.~~ Decided 2026-11-29: blue Alliance, red Horde, white Contested, plus the game's faction icon top right (see "Tooltip: what it shows"). Mock: https://claude.ai/artifact/Y4TBQSgqH4oaDCX9esAj3p
-2. **Levels line shape.** `Levels 18-34` on one line (design doc), or a double line with `Levels` left and the range right, matching the instance lines below it?
+2. ~~Levels line shape.~~ Decided 2026-11-29: one line, `Levels 18-34`, as in the design doc.
 3. **Instance section header.** Just an empty line before the instances, or a grey `Instances` / `Dungeons` heading?
 
 ## P61: API checks (before any code)
