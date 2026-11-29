@@ -47,9 +47,9 @@ What should be true afterwards, in game:
 
 - **Frame:** `LodestarTooltip`, `CreateFrame("GameTooltip", "LodestarTooltip", UIParent, "GameTooltipTemplate")` (P17), created once when the module loads, never per tick. `SetOwner(UIParent, "ANCHOR_CURSOR")` so it follows the mouse (confirmed 2026-11-22; to check in P61 that it moves with the cursor without our help).
 - **Lines,** in this order:
-  1. The zone's name (`C_Map.GetMapInfo(id).name`), in the tooltip's title font.
+  1. The zone's name (`C_Map.GetMapInfo(id).name`), in the tooltip's title font. For an Alliance or Horde zone the line is a double line with the game's faction icon as its right text, inline at 16 px (`|A...|a` or `|T...|t`, whichever P61 check 4 shows works), so the icon sits top right. No icon for Contested (the game has none) or `""`.
   2. `Levels` and the range with each end colored for the player's level (`Logic.FormatLevelRange` with `ns.LevelColorCode`, as the instance tooltip); `No level data` in grey when no source has one (Shen'dralas). Left out for cities.
-  3. The faction: `Alliance`, `Horde` or `Contested`, each in its own color; left out while the faction is `""` (Forever zones not filled in yet).
+  3. The faction: `Alliance` in blue, `Horde` in red, `Contested` in white (decided 2026-11-29: yellow would match the difficulty yellow on the line above); left out while the faction is `""` (Forever zones not filled in yet).
   4. The instances, after an empty line: one line per row of `ns.Instances` whose `map` is the hovered zone (or, per P61, a city of that zone), in data order; name on the left in white, `Logic.FormatInstanceDetail` on the right: the same look as the instance pin tooltip. Rows without `x`/`y` are listed too (design doc Data model). The section is left out when there are none, and when the zone has not been entered (`GetExploredMapTextures(zone)` empty, P44; for a city the zone around it), unless `/ls reveal` is on. An unvisited zone does not tell how many instances it holds.
 - **One source of truth:** ranges and faction from `ns.GetZoneInfo`, as the pins. The "entered a zone" test moves out of `Modules/Instances.lua` into one shared helper so both modules ask the same question.
 
@@ -61,12 +61,13 @@ What should be true afterwards, in game:
 Logic functions (names are suggestions; the user may rename):
 
 - `Logic.InstancesOfZone(instances, mapID)`: the rows whose `map` is `mapID`, in data order, as a new list. Hint: like `GroupByPosition`'s loop, without the grouping.
-- `Logic.FactionColor(faction)`: `r, g, b` for `"Alliance"`, `"Horde"`, `"Contested"`; `nil` for `""` or anything else. The colors are ours (no Blizzard constant is probed); hint: one local table keyed by faction.
+- `Logic.FactionColor(faction)`: `r, g, b` for `"Alliance"` (`0.25, 0.55, 1.0`), `"Horde"` (`1.0, 0.25, 0.2`), `"Contested"` (`1, 1, 1`); `nil` for `""` or anything else. The blue and red are hand-picked, not a Blizzard constant (none is probed); P62 looks at them in game. Hint: one local table keyed by faction.
+- Possibly the faction icon name next to it (`Logic.FactionIcon(faction)`, `nil` for Contested and `""`), once P61 check 4 names the texture.
 - Possibly `Logic.FormatLevelsLine(min, max, codeFor)` returning `Levels 18-34` or `No level data`, if the user prefers that tested rather than in the module.
 
 ## Open questions
 
-1. **Faction colors.** Suggested: Alliance blue `0.25, 0.55, 1.0`, Horde red `1.0, 0.25, 0.2`, Contested yellow `1.0, 0.82, 0.0`. Take these, or pick in game during P62?
+1. ~~Faction colors.~~ Decided 2026-11-29: blue Alliance, red Horde, white Contested, plus the game's faction icon top right (see "Tooltip: what it shows"). Mock: https://claude.ai/artifact/Y4TBQSgqH4oaDCX9esAj3p
 2. **Levels line shape.** `Levels 18-34` on one line (design doc), or a double line with `Levels` left and the range right, matching the instance lines below it?
 3. **Instance section header.** Just an empty line before the instances, or a grey `Instances` / `Dungeons` heading?
 
@@ -93,6 +94,30 @@ Then hide it:
 ```
 
 3. What the hover lookup returns over a capital and over a pin. Eastern Kingdoms map, your `/ls probe hover` key: cursor over Stormwind City, over Ironforge, over Undercity; then over a threat pin's skull. Same on Kalimdor over Orgrimmar, Thunder Bluff and Darnassus. Expect a city ID (1453, 1455, 1458...) or the zone around it; over the skull, the zone under it.
+
+4. The faction icon. Turn PvP on so the portrait shows its icon. First, what the portrait draws it with (atlas name, file):
+
+```
+/run local c=PlayerFrame.PlayerFrameContent local i=(c and c.PlayerFrameContentContextual and c.PlayerFrameContentContextual.PVPIcon) or PlayerPVPIcon print("pvp icon", i, i and i.GetAtlas and i:GetAtlas(), i and i:GetTexture())
+```
+
+Whether the Mainline atlases exist:
+
+```
+/dump C_Texture.GetAtlasInfo("UI-HUD-UnitFrame-Player-PVP-AllianceIcon") ~= nil, C_Texture.GetAtlasInfo("UI-HUD-UnitFrame-Player-PVP-HordeIcon") ~= nil
+```
+
+Both inline forms in a tooltip, screenshot please (`\124` is `|`, which the chat box escapes when typed):
+
+```
+/run local t=GameTooltip t:SetOwner(UIParent,"ANCHOR_CURSOR") t:AddLine("\124A:UI-HUD-UnitFrame-Player-PVP-AllianceIcon:16:16\124a Alliance") t:AddLine("\124TInterface\\TargetingFrame\\UI-PVP-Horde:16:16\124t Horde") t:Show()
+```
+
+```
+/run GameTooltip:Hide()
+```
+
+Expect one of the two lines to show an emblem. An old Classic file may leave empty space around the emblem and need texture coordinates.
 
 ## P62: the step in game (after the code)
 
