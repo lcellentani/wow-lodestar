@@ -38,8 +38,8 @@ What should be true afterwards, in game:
 
 - **Where:** continent maps (`mapType` Continent), small and maximized. Not on the world map or zone maps.
 - **Which zone:** on each map tick (0.1 s), `WorldMapFrame.ScrollContainer:GetNormalizedCursorPosition()` then `C_Map.GetMapInfoAtPosition(mapID, x, y)` (P7 on the beta, used on live in P50). The Tooltip is rebuilt only when the hovered map ID changes, and once more on `PLAYER_LEVEL_UP` (colors).
-- **Hidden** when: no map info under the cursor (sea, edges); the cursor is not over the map canvas (`ScrollContainer:IsMouseOver()`, to confirm in P61: the quest log beside the small map, the title bar, menus over the map); an instance marker is hovered; the map closes; the module is toggled off; the map changes.
-- **Instance markers win.** The instance pin's `OnMouseEnter` / `OnMouseLeave` set a namespace flag (for example `ns.instanceHovered`) that the Tooltip tick reads; while it is set, `LodestarTooltip` hides. Simpler than asking the game which frame is under the mouse, which is not probed.
+- **Hidden** when: no map info under the cursor (sea, edges); the cursor is not over the map canvas (`ScrollContainer:IsMouseOver()`, to confirm in P61: the quest log beside the small map, the title bar, menus over the map); a pin on the map shows `GameTooltip` (instance markers and others, below); the map closes; the module is toggled off; the map changes.
+- **Any map tooltip wins** (decided 2026-11-29, replaces an instance-only flag). While `GameTooltip` is shown and its owner sits inside `WorldMapFrame` (walk `GetParent` up from `GameTooltip:GetOwner()`), `LodestarTooltip` hides. This covers our instance markers, Blizzard's own pins and other addons' pins (Questie in M7) with no code per pin type, and the instance pins need no hover flag. Pins that draw their own tooltip frame are not covered; P62 looks for any. P61 check 5.
 - **Hovered zone is the player's zone:** shows like any other zone (it has no threat pin, so the Tooltip is the only place its range shows on the small map).
 - **Cities:** whatever `GetMapInfoAtPosition` returns over a capital is shown. If it is the city (1453 Stormwind City...), the Tooltip shows the city's name, no range line (cities have none), its faction and its entrance (the Stockade...). If it is the zone around it, the zone shows and the city's entrance is listed with the zone's instances. P61 tells which; the spec takes the matching branch.
 
@@ -56,7 +56,7 @@ What should be true afterwards, in game:
 
 ### Code split (confirmed 2026-11-22, as in step 5.6)
 
-- **User:** the `Logic.lua` functions and their tests; the `Pins.lua` changes (tab removal in `LodestarThreatPinMixin:OnAcquired`; the hover flag in `LodestarInstancePinMixin`).
+- **User:** the `Logic.lua` functions and their tests; the `Pins.lua` change (tab removal in `LodestarThreatPinMixin:OnAcquired`).
 - **Claude:** `Pins.xml`, the art script and retired files, `Modules/Tooltip.lua`, the shared "entered" helper, `.toc`, `.luacheckrc`, design doc, CLAUDE.md status.
 
 Logic functions (names are suggestions; the user may rename):
@@ -119,6 +119,14 @@ Both inline forms in a tooltip, screenshot please (`\124` is `|`, which the chat
 ```
 
 Expect one of the two lines to show an emblem. An old Classic file may leave empty space around the emblem and need texture coordinates.
+
+5. Who owns `GameTooltip`. Continent map, macro on a key. Press it with the cursor on one of our instance markers, then on any other pin that shows a tooltip (Blizzard's or an addon's, if the continent has any), then on an empty spot of the map:
+
+```
+/run local o=GameTooltip:GetOwner() local n=0 local p=o while p and p~=WorldMapFrame do p=p:GetParent() n=n+1 end print("tip", GameTooltip:IsShown(), o and o:GetName(), "inMap", p==WorldMapFrame, n)
+```
+
+Expect `tip true ... inMap true` on the pins; on the empty spot `tip false` (the owner may be left from the last hover).
 
 ## P62: the step in game (after the code)
 

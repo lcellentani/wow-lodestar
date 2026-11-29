@@ -72,7 +72,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P58 | threat pins on both maps | [~] | 2026-11-15 | live; 1-8 pass, overlaps fixed; 9 pending |
 | P59 | instance marker APIs | [x] | 2026-11-15 | live; all present, motion-only mouse works in combat; no fog of war in Stormwind |
 | P60 | instance markers | [~] | 2026-11-22 | live; 1-8 pass after two fixes; 9 and the city rule's negative case pending |
-| P61 | zone Tooltip APIs | [~] | 2026-11-29 | live; 1 passes; 2-4 pending |
+| P61 | zone Tooltip APIs | [~] | 2026-11-29 | live; 1-2 pass; 3-5 pending |
 
 ## Confirmed APIs
 
@@ -1870,7 +1870,8 @@ Checklist in `notes/spec-5.6-instances.md`. Result (2026-11-22, live, other addo
 Commands in `notes/spec-5.7-skull-pins-tooltip.md`.
 
 - 1 passes (2026-11-29, live; Chattynator on, which does not affect the result; small map, the command in a macro on a key; screenshot 103739): `WorldMapFrame.ScrollContainer:IsMouseOver()` printed `true` over a zone, `false` over the quest log panel, `false` over the title bar, `false` over the continent selection, `true` over the map where no zone is, `true` over the Arathi Highlands threat pin's skull. The canvas test hides the Tooltip over the panels around the map, the continent selection included; over sea and edges `GetMapInfoAtPosition` decides; the mouse-free skull counts as canvas.
-- 2-4 pending.
+- 2 passes (2026-11-29, live; screenshot 104230): a `GameTooltip` made from `GameTooltipTemplate` with `SetOwner(UIParent, "ANCHOR_CURSOR")` follows the cursor with no help and draws above the world map, small and maximized. On a zone map it overlaps a quest pin's own tooltip; this led to the "any map tooltip wins" rule (check 5).
+- 3-5 pending.
 
 ### P63: the release pipeline (release step)
 
