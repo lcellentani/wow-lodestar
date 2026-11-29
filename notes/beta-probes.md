@@ -72,7 +72,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P58 | threat pins on both maps | [~] | 2026-11-15 | live; 1-8 pass, overlaps fixed; 9 pending |
 | P59 | instance marker APIs | [x] | 2026-11-15 | live; all present, motion-only mouse works in combat; no fog of war in Stormwind |
 | P60 | instance markers | [~] | 2026-11-22 | live; 1-8 pass after two fixes; 9 and the city rule's negative case pending |
-| P61 | zone Tooltip APIs | [~] | 2026-11-29 | live; 1-3 pass (all cities have small areas); 4-5 pending |
+| P61 | zone Tooltip APIs | [~] | 2026-11-29 | live; 1-3 pass (all cities have small areas); 4 atlases work, Classic crop pending; 5 pending |
 
 ## Confirmed APIs
 
@@ -1883,7 +1883,8 @@ Commands in `notes/spec-5.7-skull-pins-tooltip.md`.
 | Orgrimmar 1454 | 1414 | 57.7-58.3, 45.4-46.5 | Durotar from about y 47.3 |
 
   Ironforge's area is a few pixels, Darnassus and Orgrimmar about 1 % of the map each way. Blizzard's area title and `GetMapInfoAtPosition` do not always change at the same spot near a city's edge (title on the city, lookup on the zone, a pixel or two apart): the title likely uses another test. Over our Deadmines marker the lookup still returns 1436 Westfall. Over the Wetlands threat pin's skull (cursor 53.4, 47.2; the pin sits at `labelX, labelY` 53.3, 46.8) the lookup returns 1437 Wetlands: the mouse-free skull lets the zone under it through. Led to the zone Tooltip listing its city's entrances too (spec 5.7, "Cities").
-- 4-5 pending.
+- 4 in progress (2026-11-29, live, PvP on; screenshots 114728, 114940, 115026). The portrait probe found an object (`table`) but `GetAtlas` and `GetTexture` gave `nil nil`: not the object that draws the icon. `C_Texture.GetAtlasInfo` knows `UI-HUD-UnitFrame-Player-PVP-AllianceIcon` and `...-HordeIcon` (`true true`), and both draw at the same size inline in a tooltip line with `\124A:name:16:16\124a` (crest; dark red disc). The Classic file `Interface\TargetingFrame\UI-PVP-Horde` inline with `\124T...:16:16\124t` shrinks to a dot: the file has empty space around the emblem. The portrait shows the Classic art (the lion banner), not the atlases; the user picked the portrait's art, so the crop of the Classic files is still to find.
+- 5 pending.
 
 ### P63: the release pipeline (release step)
 
