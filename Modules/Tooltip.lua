@@ -7,7 +7,16 @@ local addonName, ns = ...
 -- GameTooltip, and when the map closes. Rebuilt only when the hovered map changes, on a
 -- level-up and when /ls reveal changes.
 
-local ICON_SIZE = 16 -- P61 check 4
+-- Faction icon, 20 high; the width keeps the atlas's ratio, 24 wide by 27 high
+-- (P61 check 7). Inline atlas markup takes the height first: |A:<atlas>:<height>:<width>|a.
+local ICON_HEIGHT = 20
+local ICON_WIDTH = math.floor(ICON_HEIGHT * 24 / 27 + 0.5) -- 18
+-- Draws the icons this many pixels right without moving their box, so the emblems' empty
+-- margins don't add to the tooltip's right padding (P61 check 8).
+local ICON_SHIFT = 5
+-- Narrowest tooltip, so short ones (Deadwind Pass, Contested) don't look cramped.
+-- SetMinimumWidth works on our tooltip (P61 check 7); the value is tuned in game.
+local MIN_WIDTH = 160
 local GREY = 0.5
 
 -- Created once, here; the tick only fills and shows them (P17, P61 check 6).
@@ -84,13 +93,14 @@ local function Build(mapID)
   local lines = 0
 
   tooltip:SetOwner(UIParent, "ANCHOR_CURSOR")
+  tooltip:SetMinimumWidth(MIN_WIDTH) -- every build, in case the template resets it on hide
   tooltip:ClearLines()
   separator:Hide() -- ClearLines does not know about it (P61 check 6)
 
   -- 1. Name, with the faction icon top right for Alliance and Horde.
   local icon = ns.Logic.FactionIcon(info.faction)
   if icon ~= nil then
-    tooltip:AddDoubleLine(name, "|A:" .. icon .. ":" .. ICON_SIZE .. ":" .. ICON_SIZE .. "|a")
+    tooltip:AddDoubleLine(name, "|A:" .. icon .. ":" .. ICON_HEIGHT .. ":" .. ICON_WIDTH .. ":" .. ICON_SHIFT .. ":0|a")
   else
     tooltip:AddLine(name)
   end
