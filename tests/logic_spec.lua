@@ -1093,6 +1093,78 @@ describe("FormatInstanceDetail", function()
   end)
 end)
 
+describe("InstancesOfZone", function()
+  local zones = {
+    [10] = { kind = "zone" },
+    [11] = { kind = "city", zone = 10 },
+    [20] = { kind = "zone" },
+  }
+
+  describe("with every map in zones", function()
+    local instances = {
+      { name = "B", map = 11 },
+      { name = "C", map = 20 },
+      { name = "A", map = 10 },
+    }
+
+    it("returns the zone's and its city's rows in data order", function()
+      local expected = { "B", "A" }
+
+      local rows = Logic.InstancesOfZone(instances, zones, 10)
+      assert(#rows == 2, "expected 2 rows, got " .. tostring(#rows))
+      for i, row in ipairs(rows) do
+        assert(row.name == expected[i], "expected " .. expected[i] .. ", got " .. tostring(row.name))
+      end
+    end)
+
+    it("returns only the city's rows for the city's own ID", function()
+      local expected = { "B" }
+
+      local rows = Logic.InstancesOfZone(instances, zones, 11)
+      assert(#rows == 1, "expected 1 row, got " .. tostring(#rows))
+      for i, row in ipairs(rows) do
+        assert(row.name == expected[i], "expected " .. expected[i] .. ", got " .. tostring(row.name))
+      end
+    end)
+
+    it("returns an empty table for a map with no rows", function()
+      local rows = Logic.InstancesOfZone(instances, zones, 12)
+      assert(type(rows) == "table", "expected a table, got " .. type(rows))
+      assert(#rows == 0, "expected 0 rows, got " .. tostring(#rows))
+    end)
+
+    it("leaves the input list unchanged", function()
+      local beforeCount = #instances
+      local rowsBefore = {}
+      for _, row in ipairs(instances) do
+        rowsBefore[#rowsBefore + 1] = row
+      end
+
+      Logic.InstancesOfZone(instances, zones, 10)
+      assert(#instances == beforeCount,
+        "expected " .. tostring(beforeCount) .. " rows, got " .. tostring(#instances) .. " rows")
+      for i = 1, #instances do
+        assert(instances[i] == rowsBefore[i], "row " .. i .. " was moved or replaced")
+      end
+    end)
+  end)
+
+  it("with a map missing from zones skips that row without an error", function()
+    local instances = {
+      { name = "D", map = 99 },
+      { name = "A", map = 10 },
+    }
+
+    local expected = { "A" }
+
+    local rows = Logic.InstancesOfZone(instances, zones, 10)
+    assert(#rows == 1, "expected 1 row, got " .. tostring(#rows))
+    for i, row in ipairs(rows) do
+      assert(row.name == expected[i], "expected " .. expected[i] .. ", got " .. tostring(row.name))
+    end
+  end)
+end)
+
 describe("IsCommandRunnable", function()
   it("accept a player command outside dev mode", function()
     local canRun = Logic.IsCommandRunnable("player", false)

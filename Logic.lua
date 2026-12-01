@@ -356,6 +356,19 @@ function Logic.FormatInstanceDetail(min, max, kind, codeFor)
   return table.concat(list, " ")
 end
 
+function Logic.InstancesOfZone(instances, zones, mapID)
+  local list = {}
+
+  for _, row in ipairs(instances) do
+    local zone = zones[row.map]
+    if row.map == mapID or zone and zone.kind == "city" and zone.zone == mapID then
+      list[#list + 1] = row
+    end
+  end
+
+  return list
+end
+
 function Logic.IsCommandRunnable(access, devMode)
   local playerOrHidden = access == "player" or access == "hidden"
   return playerOrHidden or devMode == true
