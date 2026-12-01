@@ -128,6 +128,30 @@ Expect one of the two lines to show an emblem. An old Classic file may leave emp
 
 Expect `tip true ... inMap true` on the pins; on the empty spot `tip false` (the owner may be left from the last hover).
 
+6. Added 2026-12-02, while writing Task 3.2: `ClearLines` and the separator's layout are not probed yet. Out of the map, each line alone, in order. First a tooltip shaped like the zone Tooltip, with an empty double line as line 2:
+
+```
+/run local t=LodestarProbeTip or CreateFrame("GameTooltip","LodestarProbeTip",UIParent,"GameTooltipTemplate") t:SetOwner(UIParent,"ANCHOR_CURSOR") t:AddLine("Elwynn") t:AddDoubleLine(" "," ") t:AddDoubleLine("The Stockade","24-32 Dungeon") t:Show()
+```
+
+Then the separator, from the left text of line 2 to its right text (both on the same line, so the two anchors agree on height). Expect a thin grey line across the tooltip, centered in the gap, ending at the text padding on both sides. Screenshot, please:
+
+```
+/run local t=LodestarProbeTip local s=t.sep or t:CreateTexture(nil,"ARTWORK") t.sep=s s:SetColorTexture(1,1,1,0.3) s:SetHeight(1) s:SetPoint("LEFT",LodestarProbeTipTextLeft2) s:SetPoint("RIGHT",LodestarProbeTipTextRight2) s:Show()
+```
+
+Then `ClearLines`. Expect `lines 1 sep shown true`, and a one-line tooltip with the separator left over somewhere: `ClearLines` empties the lines but does not know about our texture, which is why the module hides it on every rebuild:
+
+```
+/run local t=LodestarProbeTip t:ClearLines() t:AddLine("after ClearLines") t:Show() print("lines", t:NumLines(), "sep shown", t.sep:IsShown())
+```
+
+Clean up:
+
+```
+/run LodestarProbeTip.sep:Hide() LodestarProbeTip:Hide()
+```
+
 ## P62: the step in game (after the code)
 
 Filled in with the plan; it will cover the five points of "What this step is for", the city branch, `/ls reveal` and `/ls toggle Tooltip`, a level-up recolor, combat, and a look at pin size and draw order without the tab.
