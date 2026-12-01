@@ -56,8 +56,7 @@ function provider:RefreshAllData()
     local info = ns.GetZoneInfo(id)
     -- No range (Shen'dralas) or no point: no marker.
     if info.min ~= nil and info.labelX ~= nil and info.labelY ~= nil then
-      WorldMapFrame:AcquirePin(TEMPLATE, ns.ThreatPinStyle.small, info.min, info.max,
-        info.labelX, info.labelY)
+      WorldMapFrame:AcquirePin(TEMPLATE, info.min, info.max, info.labelX, info.labelY)
     end
   end
 end

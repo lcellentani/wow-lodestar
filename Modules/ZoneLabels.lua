@@ -33,7 +33,7 @@ function provider:RefreshAllData()
       local minX, maxX, minY, maxY = ns.GetZoneRect(child.mapID, mapID)
       if minX ~= nil then
         local x, y = ns.Logic.LabelPosition(info, minX, maxX, minY, maxY)
-        WorldMapFrame:AcquirePin(TEMPLATE, ns.ThreatPinStyle.large, info.min, info.max, x, y)
+        WorldMapFrame:AcquirePin(TEMPLATE, info.min, info.max, x, y)
       end
     end
   end
