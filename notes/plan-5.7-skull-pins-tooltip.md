@@ -179,7 +179,7 @@ The tasks in this phase land together: the mixin, the templates and the module c
 
 ---
 
-### Phase 3: Zone Tooltip — Not Started
+### Phase 3: Zone Tooltip — In Progress (Task 3.1 done, `88b4193`; 2026-12-02: the Stockade marker shows with reveal off, no error)
 
 **Objective:** `LodestarTooltip` follows the cursor over continent zones with the spec's lines, and hides by the spec's rules.
 
