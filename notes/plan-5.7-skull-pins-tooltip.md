@@ -4,7 +4,7 @@
 |-------|-------|
 | **Spec** | `notes/spec-5.7-skull-pins-tooltip.md` |
 | **Date** | 2026-11-29 |
-| **Status** | Not Started |
+| **Status** | In Progress (0/4 phases done) |
 | **Effort** | 3 sessions: Phases 1-2 (your Logic functions, the pin change); Phase 3 (the Tooltip module); Phase 4 (P62 in game, with the docs wrap-up right after) |
 
 ---
@@ -70,7 +70,7 @@ Also deferred: any fix for pins that draw their own tooltip frame (P62 only look
 
 ## 2. Phased Task Breakdown
 
-### Phase 1: Logic functions — Not Started
+### Phase 1: Logic functions — In Progress (Task 1.1 done, `cfaf51f`)
 
 **Objective:** The three game-independent pieces the Tooltip needs exist and are tested.
 
