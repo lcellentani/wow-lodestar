@@ -4,7 +4,7 @@
 |-------|-------|
 | **Spec** | `notes/spec-5.7-skull-pins-tooltip.md` |
 | **Date** | 2026-11-29 |
-| **Status** | In Progress (1/4 phases done) |
+| **Status** | In Progress (2/4 phases done) |
 | **Effort** | 3 sessions: Phases 1-2 (your Logic functions, the pin change); Phase 3 (the Tooltip module); Phase 4 (P62 in game, with the docs wrap-up right after) |
 
 ---
@@ -117,7 +117,7 @@ Also deferred: any fix for pins that draw their own tooltip frame (P62 only look
 
 ---
 
-### Phase 2: Skull-only threat pins — In Progress (Tasks 2.1-2.2 done, `2dd9f2c`, `db13ccd`; 2026-12-01 quick look: skull pins on Kalimdor small and maximized, Eastern Kingdoms maximized, no error)
+### Phase 2: Skull-only threat pins — Done (`2dd9f2c`, `db13ccd`, `e124560`; 2026-12-01 quick look: skull pins on Kalimdor small and maximized, Eastern Kingdoms maximized, no error)
 
 **Objective:** Both maps show the skull disc with no tab, at the same positions and in the same colors as today.
 
@@ -172,6 +172,8 @@ The tasks in this phase land together: the mixin, the templates and the module c
   - run the packager dry run from Git Bash (`tools/packager/release.sh -d -z`, design doc "Releasing");
   - run `scripts/check-package.ps1` on the built `Lodestar` folder it writes under `.release/`;
   - the check finds no missing and no unreferenced Media file.
+
+**Actual (`e124560`):** the four kept textures are byte-identical; the preview shows both skull pins in three fit colors; `git grep` finds no tab texture outside `notes/` and `docs/`; `check-package.ps1` on the dry-run folder passed (22 files, 5 Media files referenced). The dry run writes `.release/` into the repo, which git does not ignore and luacheck then scans (29 files instead of 17), so the folder is deleted after the check.
 
 **Rollback:** git revert the Phase 2 commit(s).
 
