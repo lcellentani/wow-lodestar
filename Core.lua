@@ -39,6 +39,15 @@ function ns.GetZoneInfo(mapID)
   return ns.Logic.MergeZoneInfo(row, override, clientMin, clientMax)
 end
 
+-- True once the character has entered the zone: the fog of war has lifted somewhere on it
+-- (P44). Only a result with entries counts: P44 and P59 showed an empty result without
+-- telling whether it was nil or an empty table. Used for city entrances (Instances) and
+-- the zone Tooltip's instance list.
+function ns.IsZoneEntered(zoneID)
+  local textures = C_MapExplorationInfo.GetExploredMapTextures(zoneID)
+  return textures ~= nil and #textures > 0
+end
+
 function ns.GetZoneRect(zoneID, mapID)
   local mapCache = rectCache[mapID]
   if mapCache == nil then

@@ -13,18 +13,20 @@ local SIZE_SMALL = 24
 local SIZE_LARGE = 32
 
 -- An exploration result counts only when it has something in it: P44 and P59 showed an
--- empty result without telling whether it was nil or an empty table.
+-- empty result without telling whether it was nil or an empty table. Same rule as
+-- ns.IsZoneEntered, here for the position check.
 local function HasAny(list)
   return list ~= nil and #list > 0
 end
 
 -- City maps have no fog of war (P59): a city's entrance is discovered once the zone around
 -- the city has been entered (Ragefire Chasm, The Stockade, Hall of Thanes, Ruins of
--- Lordaeron). Every other entrance: the fog has lifted at its position.
+-- Lordaeron; ns.IsZoneEntered, Core.lua). Every other entrance: the fog has lifted at its
+-- position.
 local function IsDiscovered(row)
   local zone = ns.Zones[row.map]
   if zone ~= nil and zone.kind == "city" then
-    return HasAny(C_MapExplorationInfo.GetExploredMapTextures(zone.zone))
+    return ns.IsZoneEntered(zone.zone)
   end
   return HasAny(C_MapExplorationInfo.GetExploredAreaIDsAtPosition(row.map, CreateVector2D(row.x, row.y)))
 end
