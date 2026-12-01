@@ -1,34 +1,21 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-  <!-- Threat pin (notes/spec-5.5-pin-rework.md), one template per map size, both with
-       LodestarThreatPinMixin (Pins.lua). The disc sits on the zone's point; the range tab
-       hangs under it, overlapping it by 1 pixel, and grows with the text: the tab edge is
-       anchored to the Range FontString, and its sliced texture keeps the corners round.
-       Edges are fit colored; the dark plates inside them are one edge width smaller on
-       every side, which leaves the outline. Shadows are tinted black and carry their own
-       opacity.
+  <!-- Threat pin (notes/spec-5.5-pin-rework.md, tab removed in notes/spec-5.7-skull-pins-tooltip.md),
+       one template per map size, both with LodestarThreatPinMixin (Pins.lua). A skull on a
+       disc, centered on the zone's point; the level range shows in LodestarTooltip instead.
+       The edge is fit colored; the dark plate inside it is one edge width smaller on every
+       side, which leaves the outline. The shadow is tinted black and carries its own opacity.
+       Layers are in drawing order: BACKGROUND shadow, BORDER edge, ARTWORK plate, OVERLAY skull. -->
 
-       Layers are written in the order the anchors need (a region can only anchor to one
-       already created), not in drawing order; the level attribute sets the drawing order:
-       BACKGROUND shadows, BORDER edges, ARTWORK plates, OVERLAY skull and text.
-       The disc parts and the text anchor to the pin's center, so only the tab depends on
-       another region (Range). -->
-
-  <!-- Small map: disc 22, edge 2, skull 14, tab 18 high, room 4 beside the text.
-       Range center: disc bottom (-11) + 1 - 18 / 2 = -19. -->
+  <!-- Small map: disc 22, edge 2, skull 14. -->
   <Frame name="LodestarThreatPinTemplate" mixin="LodestarThreatPinMixin"
          enableMouse="false" virtual="true">
     <Size x="1" y="1"/>
     <Layers>
-      <Layer level="OVERLAY">
-        <FontString parentKey="Range" inherits="GameFontHighlightSmallOutline">
+      <Layer level="BACKGROUND">
+        <Texture parentKey="ShadowDisc" file="Interface\AddOns\Lodestar\Media\threat-shadow-disc-small">
+          <Size x="64" y="64"/>
           <Anchors>
-            <Anchor point="CENTER" y="-19"/>
-          </Anchors>
-        </FontString>
-        <Texture parentKey="Skull" file="Interface\AddOns\Lodestar\Media\threat-skull">
-          <Size x="14" y="14"/>
-          <Anchors>
-            <Anchor point="CENTER"/>
+            <Anchor point="CENTER" y="-1.5"/>
           </Anchors>
         </Texture>
       </Layer>
@@ -39,12 +26,6 @@
             <Anchor point="CENTER"/>
           </Anchors>
         </Texture>
-        <Texture parentKey="TabEdge" file="Interface\AddOns\Lodestar\Media\threat-tab-small">
-          <Anchors>
-            <Anchor point="TOPLEFT" relativeKey="$parent.Range" relativePoint="LEFT" x="-6" y="9"/>
-            <Anchor point="BOTTOMRIGHT" relativeKey="$parent.Range" relativePoint="RIGHT" x="6" y="-9"/>
-          </Anchors>
-        </Texture>
       </Layer>
       <Layer level="ARTWORK">
         <Texture parentKey="Disc" file="Interface\AddOns\Lodestar\Media\threat-disc">
@@ -53,47 +34,28 @@
             <Anchor point="CENTER"/>
           </Anchors>
         </Texture>
-        <Texture parentKey="Tab" file="Interface\AddOns\Lodestar\Media\threat-tab-small">
-          <Anchors>
-            <Anchor point="TOPLEFT" relativeKey="$parent.TabEdge" x="2" y="-2"/>
-            <Anchor point="BOTTOMRIGHT" relativeKey="$parent.TabEdge" x="-2" y="2"/>
-          </Anchors>
-        </Texture>
       </Layer>
-      <Layer level="BACKGROUND">
-        <Texture parentKey="ShadowDisc" file="Interface\AddOns\Lodestar\Media\threat-shadow-disc-small">
-          <Size x="64" y="64"/>
+      <Layer level="OVERLAY">
+        <Texture parentKey="Skull" file="Interface\AddOns\Lodestar\Media\threat-skull">
+          <Size x="14" y="14"/>
           <Anchors>
-            <Anchor point="CENTER" y="-1.5"/>
-          </Anchors>
-        </Texture>
-        <Texture parentKey="ShadowTab" file="Interface\AddOns\Lodestar\Media\threat-shadow-tab-small">
-          <Anchors>
-            <Anchor point="TOPLEFT" relativeKey="$parent.TabEdge" x="-13" y="21.5"/>
-            <Anchor point="BOTTOMRIGHT" relativeKey="$parent.TabEdge" x="13" y="-24.5"/>
+            <Anchor point="CENTER"/>
           </Anchors>
         </Texture>
       </Layer>
     </Layers>
   </Frame>
 
-  <!-- Maximized map: disc 30, edge 3, skull 20, tab 28 high, room 7 beside the text
-       (compacted from 32 and 11 after P58 showed overlaps).
-       Range center: disc bottom (-15) + 1 - 28 / 2 = -28. -->
+  <!-- Maximized map: disc 30, edge 3, skull 20. -->
   <Frame name="LodestarThreatPinLargeTemplate" mixin="LodestarThreatPinMixin"
          enableMouse="false" virtual="true">
     <Size x="1" y="1"/>
     <Layers>
-      <Layer level="OVERLAY">
-        <FontString parentKey="Range" inherits="GameFontHighlightLarge">
+      <Layer level="BACKGROUND">
+        <Texture parentKey="ShadowDisc" file="Interface\AddOns\Lodestar\Media\threat-shadow-disc-large">
+          <Size x="64" y="64"/>
           <Anchors>
-            <Anchor point="CENTER" y="-28"/>
-          </Anchors>
-        </FontString>
-        <Texture parentKey="Skull" file="Interface\AddOns\Lodestar\Media\threat-skull">
-          <Size x="20" y="20"/>
-          <Anchors>
-            <Anchor point="CENTER"/>
+            <Anchor point="CENTER" y="-1.5"/>
           </Anchors>
         </Texture>
       </Layer>
@@ -104,12 +66,6 @@
             <Anchor point="CENTER"/>
           </Anchors>
         </Texture>
-        <Texture parentKey="TabEdge" file="Interface\AddOns\Lodestar\Media\threat-tab-large">
-          <Anchors>
-            <Anchor point="TOPLEFT" relativeKey="$parent.Range" relativePoint="LEFT" x="-10" y="14"/>
-            <Anchor point="BOTTOMRIGHT" relativeKey="$parent.Range" relativePoint="RIGHT" x="10" y="-14"/>
-          </Anchors>
-        </Texture>
       </Layer>
       <Layer level="ARTWORK">
         <Texture parentKey="Disc" file="Interface\AddOns\Lodestar\Media\threat-disc">
@@ -118,24 +74,12 @@
             <Anchor point="CENTER"/>
           </Anchors>
         </Texture>
-        <Texture parentKey="Tab" file="Interface\AddOns\Lodestar\Media\threat-tab-large">
-          <Anchors>
-            <Anchor point="TOPLEFT" relativeKey="$parent.TabEdge" x="3" y="-3"/>
-            <Anchor point="BOTTOMRIGHT" relativeKey="$parent.TabEdge" x="-3" y="3"/>
-          </Anchors>
-        </Texture>
       </Layer>
-      <Layer level="BACKGROUND">
-        <Texture parentKey="ShadowDisc" file="Interface\AddOns\Lodestar\Media\threat-shadow-disc-large">
-          <Size x="64" y="64"/>
+      <Layer level="OVERLAY">
+        <Texture parentKey="Skull" file="Interface\AddOns\Lodestar\Media\threat-skull">
+          <Size x="20" y="20"/>
           <Anchors>
-            <Anchor point="CENTER" y="-1.5"/>
-          </Anchors>
-        </Texture>
-        <Texture parentKey="ShadowTab" file="Interface\AddOns\Lodestar\Media\threat-shadow-tab-large">
-          <Anchors>
-            <Anchor point="TOPLEFT" relativeKey="$parent.TabEdge" x="-13" y="14.5"/>
-            <Anchor point="BOTTOMRIGHT" relativeKey="$parent.TabEdge" x="13" y="-17.5"/>
+            <Anchor point="CENTER"/>
           </Anchors>
         </Texture>
       </Layer>
