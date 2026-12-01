@@ -1,5 +1,6 @@
 """Draw the threat pin textures (notes/spec-5.4-threat-markers.md, and the two-size pins in
-notes/label-style-exploration-2026-11-08.md, "Current choice").
+notes/label-style-exploration-2026-11-08.md, "Current choice"). Since step 5.7
+(notes/spec-5.7-skull-pins-tooltip.md) the pin is a skull on a disc with no range tab.
 
 Every file is white with the shape in the alpha channel, tinted in game with SetVertexColor
 (P46). New files need a client restart; changed ones reload on /reload.
@@ -9,24 +10,16 @@ Shared by both pin sizes (the shapes scale cleanly from 64 pixels down to 30 or 
   threat-disc.tga               64x64   filled disc: the edge (fit color) and the dark plate
   threat-skull.tga              64x64   flat skull: the fit-colored symbol
 
-One set per pin size (small map, maximized map), drawn one texture pixel per screen pixel,
-because a sliced texture draws its margins at their own size (P57):
+One per pin size (small map, maximized map), drawn one texture pixel per screen pixel:
 
-  threat-tab-<size>.tga         16x16   rounded rectangle for the range tab, the edge and the
-                                        dark plate; slice margins TAB_SLICE on all four sides
   threat-shadow-disc-<size>.tga 64x64   the disc's soft shadow, drawn at 64x64 on the disc's
                                         center, moved SHADOW_DROP pixels down
-  threat-shadow-tab-<size>.tga  64x64   the tab's soft shadow; drawn SHADOW_PAD pixels wider
-                                        than the tab on each side and 64 high, centered on the
-                                        tab and moved SHADOW_DROP down; slice margins
-                                        (SHADOW_SLICE, 16, SHADOW_SLICE, 16)
 
-The shadows carry their opacity (SHADOW_ALPHA) in the alpha channel: tint them black.
+The shadow carries its opacity (SHADOW_ALPHA) in the alpha channel: tint it black.
 
 With --preview=<file.png>, it also renders both pins as the template would compose them
-(shadows, edges, plates 1 edge smaller, skull, tab at a sample range width) in three fit
-colors on parchment, at --scale pixels per screen pixel. The range is a FontString in game,
-so the preview leaves the tab empty.
+(shadow, edge, plate 1 edge smaller, skull) in three fit colors on parchment, at --scale
+pixels per screen pixel.
 
 Usage: python scripts/make_marker_art.py <outdir> [--preview=<file.png>] [--scale=6]
 """
@@ -37,21 +30,15 @@ import zlib
 
 SS = 4  # supersamples per axis for anti-aliased edges
 
-# Pin layout in screen pixels. "small" is today's Pins.xml pin; "large" is the maximized
-# map's (disc 30, skull 20, 3-pixel edge, range 16 pt with 5 pixels above and below). Since P58
-# (2026-11-15) Pins.xml draws the large tab 28 high; the textures still fit, because the tab
-# and its shadow are sliced and the shadow reaches 16 pixels beyond the tab at any height.
-# tab_h is the tab's outer height: font + 2 * room + 2 * edge. sample_w is the outer tab
-# width for a range like "18-34", only for the preview (the game sizes it from the text).
+# Pin layout in screen pixels, as in Pins.xml: "small" for the small map, "large" for the
+# maximized map.
 SIZES = {
-    "small": dict(disc=22, edge=2, skull=14, tab_h=18, tab_r=3.5, sample_w=36),
-    "large": dict(disc=30, edge=3, skull=20, tab_h=32, tab_r=5.0, sample_w=68),
+    "small": dict(disc=22, edge=2, skull=14),
+    "large": dict(disc=30, edge=3, skull=20),
 }
-TAB_OVERLAP = 1   # the tab's top overlaps the disc by 1 pixel
-TAB_TEX = 16      # sliced tab texture, 16x16
 
 SHADOW_BLUR = 5.0                            # Gaussian sigma in pixels (the mockup's "5 px")
-SHADOW_PAD = math.ceil(2.6 * SHADOW_BLUR)    # 13: blur reach kept around a shape
+SHADOW_PAD = math.ceil(2.6 * SHADOW_BLUR)    # 13: blur reach, the preview's margin
 SHADOW_DROP = 0.3 * SHADOW_BLUR              # 1.5 pixels down, as in the mockup
 SHADOW_ALPHA = 0.75
 SHADOW_TEX = 64
@@ -63,28 +50,10 @@ SHADOW = (0.0, 0.0, 0.0)
 FITS = [(1.0, 0.1, 0.1), (1.0, 1.0, 0.0), (0.25, 0.75, 0.25)]
 
 
-def tab_slice(size):
-    """Slice margin of the size's tab texture: its corner radius, rounded up."""
-    return math.ceil(SIZES[size]["tab_r"])
-
-
-def shadow_slice(size):
-    """Side slice margin of the tab shadow: the blur reach plus the corner."""
-    return SHADOW_PAD + tab_slice(size)
-
-
 # Shapes in unit coordinates: x and y from 0 to 1, y pointing down. Each returns True inside.
 
 def disc(x, y):
     return (x - 0.5) ** 2 + (y - 0.5) ** 2 <= 0.5 ** 2
-
-
-def rounded_rect(x, y, w, h, r):
-    """Inside a w x h rectangle (in pixels of the target) with corner radius r."""
-    px, py = x * w, y * h
-    cx = min(max(px, r), w - r)
-    cy = min(max(py, r), h - r)
-    return (px - cx) ** 2 + (py - cy) ** 2 <= r * r
 
 
 def skull(x, y):
@@ -147,24 +116,10 @@ def placed(shape, left, top, w, h, tex):
                          and shape((x * tex - left) / w, (y * tex - top) / h))
 
 
-def tab_art(size):
-    r = SIZES[size]["tab_r"]
-    return coverage(lambda x, y: rounded_rect(x, y, TAB_TEX, TAB_TEX, r), TAB_TEX, TAB_TEX)
-
-
 def shadow_disc_art(size):
     d = SIZES[size]["disc"]
     off = (SHADOW_TEX - d) / 2
     sil = coverage(placed(disc, off, off, d, d, SHADOW_TEX), SHADOW_TEX, SHADOW_TEX)
-    return [[a * SHADOW_ALPHA for a in line] for line in blur(sil, SHADOW_BLUR)]
-
-
-def shadow_tab_art(size):
-    s = SIZES[size]
-    w, h = SHADOW_TEX - 2 * SHADOW_PAD, s["tab_h"]
-    top = (SHADOW_TEX - h) / 2
-    shape = placed(lambda x, y: rounded_rect(x, y, w, h, s["tab_r"]), SHADOW_PAD, top, w, h, SHADOW_TEX)
-    sil = coverage(shape, SHADOW_TEX, SHADOW_TEX)
     return [[a * SHADOW_ALPHA for a in line] for line in blur(sil, SHADOW_BLUR)]
 
 
@@ -212,15 +167,6 @@ def paint(canvas, shape, left, top, w, h, color, scale):
             blend(canvas, y0 + j, x0 + i, color, a)
 
 
-def slice_map(d, size, tex, margin):
-    """Texture coordinate for d pixels into a sliced span of size pixels (margins 1:1)."""
-    if d < margin:
-        return d
-    if d > size - margin:
-        return tex - (size - d)
-    return margin + (d - margin) * (tex - 2 * margin) / max(size - 2 * margin, 1e-9)
-
-
 def sample(alpha, u, v):
     """Bilinear alpha at texture pixel coordinates (pixel centers at +0.5)."""
     h, w = len(alpha), len(alpha[0])
@@ -232,47 +178,38 @@ def sample(alpha, u, v):
     return top * (1 - fv) + bottom * fv
 
 
-def paint_texture(canvas, alpha, left, top, w, h, color, scale, mx=0, my=0):
-    """Blend a texture drawn w x h at (left, top), sliced with margins mx (sides) and my."""
+def paint_texture(canvas, alpha, left, top, w, h, color, scale):
+    """Blend a texture drawn w x h at (left, top)."""
     th, tw = len(alpha), len(alpha[0])
     x0, y0 = round(left * scale), round(top * scale)
     for j in range(round(h * scale)):
-        dy = (j + 0.5) / scale
-        v = slice_map(dy, h, th, my) if my else dy * th / h
+        v = (j + 0.5) / scale * th / h
         for i in range(round(w * scale)):
-            dx = (i + 0.5) / scale
-            u = slice_map(dx, w, tw, mx) if mx else dx * tw / w
+            u = (i + 0.5) / scale * tw / w
             blend(canvas, y0 + j, x0 + i, color, sample(alpha, u, v))
 
 
-def draw_pin(canvas, size, cx, top, color, scale, art):
+def draw_pin(canvas, size, cx, top, color, scale, shadow):
     s = SIZES[size]
-    d, e, tw, th = s["disc"], s["edge"], s["sample_w"], s["tab_h"]
-    left, tab_left, tab_top = cx - d / 2, cx - tw / 2, top + d - TAB_OVERLAP
-    m = tab_slice(size)
-    # Shadows: two pieces, the disc's and the tab's, as the game would layer them.
-    paint_texture(canvas, art["shadow-disc"], cx - SHADOW_TEX / 2, top + d / 2 - SHADOW_TEX / 2 + SHADOW_DROP,
+    d, e, sk = s["disc"], s["edge"], s["skull"]
+    left = cx - d / 2
+    paint_texture(canvas, shadow, cx - SHADOW_TEX / 2, top + d / 2 - SHADOW_TEX / 2 + SHADOW_DROP,
                   SHADOW_TEX, SHADOW_TEX, SHADOW, scale)
-    paint_texture(canvas, art["shadow-tab"], tab_left - SHADOW_PAD, tab_top + th / 2 - SHADOW_TEX / 2 + SHADOW_DROP,
-                  tw + 2 * SHADOW_PAD, SHADOW_TEX, SHADOW, scale, shadow_slice(size), 16)
-    # Edges, then plates one edge smaller, then the skull, as the template's layers.
+    # Edge, then the plate one edge smaller, then the skull, as the template's layers.
     paint(canvas, disc, left, top, d, d, color, scale)
-    paint_texture(canvas, art["tab"], tab_left, tab_top, tw, th, color, scale, m, m)
     paint(canvas, disc, left + e, top + e, d - 2 * e, d - 2 * e, PLATE, scale)
-    paint_texture(canvas, art["tab"], tab_left + e, tab_top + e, tw - 2 * e, th - 2 * e, PLATE, scale, m, m)
-    sk = s["skull"]
     paint(canvas, skull, cx - sk / 2, top + (d - sk) / 2, sk, sk, color, scale)
 
 
-def preview(path, scale, arts):
-    row_h = {size: SIZES[size]["disc"] + SIZES[size]["tab_h"] + 2 * SHADOW_PAD for size in SIZES}
-    cell_w = max(s["sample_w"] for s in SIZES.values()) + 2 * SHADOW_PAD
+def preview(path, scale, shadows):
+    row_h = {size: SIZES[size]["disc"] + 2 * SHADOW_PAD for size in SIZES}
+    cell_w = max(s["disc"] for s in SIZES.values()) + 2 * SHADOW_PAD
     width, height = cell_w * len(FITS), sum(row_h.values())
     canvas = [[PARCHMENT] * round(width * scale) for _ in range(round(height * scale))]
     y = 0
     for size in SIZES:
         for k, color in enumerate(FITS):
-            draw_pin(canvas, size, k * cell_w + cell_w / 2, y + SHADOW_PAD, color, scale, arts[size])
+            draw_pin(canvas, size, k * cell_w + cell_w / 2, y + SHADOW_PAD, color, scale, shadows[size])
         y += row_h[size]
     write_png(path, canvas)
 
@@ -285,16 +222,14 @@ def main():
     outdir = args[0]
     write_tga(f"{outdir}/threat-disc.tga", coverage(disc, 64, 64))
     write_tga(f"{outdir}/threat-skull.tga", coverage(skull, 64, 64))
-    arts = {}
+    shadows = {}
     for size in SIZES:
-        arts[size] = {"tab": tab_art(size), "shadow-disc": shadow_disc_art(size), "shadow-tab": shadow_tab_art(size)}
-        for name, alpha in arts[size].items():
-            write_tga(f"{outdir}/threat-{name}-{size}.tga", alpha)
-        print(f"{size}: tab slice {tab_slice(size)}, shadow-tab slice ({shadow_slice(size)}, 16, "
-              f"{shadow_slice(size)}, 16), shadow pad {SHADOW_PAD}, drop {SHADOW_DROP}")
-    print("wrote threat-disc, threat-skull and the small/large sets to", outdir)
+        shadows[size] = shadow_disc_art(size)
+        write_tga(f"{outdir}/threat-shadow-disc-{size}.tga", shadows[size])
+    print(f"shadow drop {SHADOW_DROP}, preview margin {SHADOW_PAD}")
+    print("wrote threat-disc, threat-skull and threat-shadow-disc-small/large to", outdir)
     if "preview" in opts:
-        preview(opts["preview"], float(opts.get("scale", 6)), arts)
+        preview(opts["preview"], float(opts.get("scale", 6)), shadows)
         print("preview", opts["preview"])
 
 
