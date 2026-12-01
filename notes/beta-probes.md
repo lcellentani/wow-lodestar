@@ -72,7 +72,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P58 | threat pins on both maps | [~] | 2026-11-15 | live; 1-8 pass, overlaps fixed; 9 pending |
 | P59 | instance marker APIs | [x] | 2026-11-15 | live; all present, motion-only mouse works in combat; no fog of war in Stormwind |
 | P60 | instance markers | [~] | 2026-11-22 | live; 1-8 pass after two fixes; 9 and the city rule's negative case pending |
-| P61 | zone Tooltip APIs | [x] | 2026-11-29 | live; all pass; cities have small hover areas; faction icons are the portrait atlases `UI-HUD-UnitFrame-SmallCircle-*` |
+| P61 | zone Tooltip APIs | [x] | 2026-11-29, 2026-12-02 | live; all pass; cities have small hover areas; faction icons are the portrait atlases `UI-HUD-UnitFrame-SmallCircle-*`; check 6 (`ClearLines`, separator layout) added and passed 2026-12-02 |
 
 ## Confirmed APIs
 
@@ -124,6 +124,7 @@ APIs whose output is recorded below. Each one also goes into `read_globals` in `
 | `WorldMapFrame.ScrollContainer:IsMouseOver` | P61 | `true` over the map canvas (zones, sea, threat pins), `false` over the quest log, title bar and continent selection |
 | Atlases `UI-HUD-UnitFrame-SmallCircle-Alliance`, `-Horde` | P61 | the portrait's faction icons; inline in tooltip text as `\|A:<atlas>:16:16\|a` |
 | `GameTooltip:IsShown`, `GameTooltip:GetOwner`, frame `GetParent` | P61 | the owner of a map pin's tooltip leads to `WorldMapFrame` through `GetParent`; `GetOwner` is `nil` once the tooltip hides |
+| Tooltip `ClearLines`, `AddDoubleLine`; frame `CreateTexture`; texture `SetColorTexture`, `SetHeight`, `SetPoint` to a font string | P61 | `ClearLines` leaves only the lines added after it and does not touch our own textures; a 1-pixel texture anchored `LEFT` to `<name>TextLeftN` and `RIGHT` to `<name>TextRightN` of an empty double line spans the tooltip from padding to padding, centered on that line |
 
 ## Design probes (no addon needed)
 
@@ -1890,6 +1891,7 @@ Commands in `notes/spec-5.7-skull-pins-tooltip.md`.
   - `C_Texture.GetAtlasInfo` knows `UI-HUD-UnitFrame-SmallCircle-Alliance` and `-Horde` (`true true`); inline in a tooltip line with `\124A:<atlas>:16:16\124a` both draw at the same size, cleanly cropped: the lion banner and the red Horde symbol, readable at 16 px.
   - Also tried: the Mainline atlases `UI-HUD-UnitFrame-Player-PVP-AllianceIcon` / `-HordeIcon` exist and draw inline (gold-rimmed crest, dark red disc, not what the portrait shows). The Classic files `Interface\TargetingFrame\UI-PVP-Alliance` / `-Horde` hold the same crest and disc in about the top-left 60 % of the file, so inline at 16 px with `\124T...\124t` the emblem shrinks to a dot.
 - 5 passes (2026-11-29, live, continent map, the command in a macro on a key; screenshot 120420): over one of our instance markers `tip true nil inMap true 3` (the owner is an unnamed pin three parents below `WorldMapFrame`), over an empty spot `tip false nil inMap false 0` (the owner is cleared when the tooltip hides). No Blizzard pin with a tooltip was found on the continent maps. `GameTooltip:IsShown`, `GameTooltip:GetOwner` and `GetParent` work: the zone Tooltip can tell a map pin's tooltip from anything else.
+- 6 passes (2026-12-02, live, out of the map; added while writing Task 3.2; screenshots 001151, 001218, 001253). A tooltip from `GameTooltipTemplate` with `Elwynn`, an empty double line (`AddDoubleLine(" ", " ")`) and `The Stockade` / `24-32 Dungeon` shows the empty line as a gap. A texture made with `CreateTexture(nil, "ARTWORK")`, `SetColorTexture(1, 1, 1, 0.3)`, `SetHeight(1)`, anchored `LEFT` to `LodestarProbeTipTextLeft2` and `RIGHT` to `LodestarProbeTipTextRight2`, draws a thin grey line across the tooltip, centered in the gap, from the left text padding to the right one: the empty line's right text sits at the right padding. After `ClearLines` and one `AddLine`, the tooltip shows only that line, and the separator stays shown where it was, now outside the smaller tooltip: `ClearLines` does not know about it, so the module hides it on every rebuild. Text added with no color draws in the default gold.
 
 ### P63: the release pipeline (release step)
 
