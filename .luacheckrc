@@ -1,6 +1,6 @@
 std = "lua51"
 max_line_length = false
-exclude_files = { "tools/**" }
+exclude_files = { "tools/**", ".release/**" }
 -- Every file starts with `local addonName, ns = ...`; not every file uses addonName.
 ignore = { "211/addonName" }
 

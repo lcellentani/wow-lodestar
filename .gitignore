@@ -49,3 +49,6 @@ tools/
 # Working art (sources, traced masks from Blizzard art) stays local; Media/ holds only files the game loads
 # (notes/spec-5.2-traced-mask-slice.md, notes/spec-release-pipeline.md)
 art/
+
+# Local packager dry runs (tools/packager/release.sh -d -z); see the design doc, "Releasing"
+.release/
