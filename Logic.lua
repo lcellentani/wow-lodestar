@@ -369,6 +369,36 @@ function Logic.InstancesOfZone(instances, zones, mapID)
   return list
 end
 
+local FACTION_COLORS = {
+  Alliance = { r = 0.25, g = 0.55, b = 1 },
+  Horde = { r = 1, g = 0.25, b = 0.2 },
+  Contested = { r = 1, g = 1, b = 1 },
+}
+
+function Logic.FactionColor(faction)
+  local color = FACTION_COLORS[faction]
+  if color == nil then
+    return nil
+  end
+  return color.r, color.g, color.b
+end
+
+local FACTION_ICONS = {
+  Alliance = "UI-HUD-UnitFrame-SmallCircle-Alliance",
+  Horde = "UI-HUD-UnitFrame-SmallCircle-Horde",
+}
+
+function Logic.FactionIcon(faction)
+  return FACTION_ICONS[faction]
+end
+
+function Logic.FormatLevelsLine(min, max, codeFor)
+  if min == nil then
+    return "No level data"
+  end
+  return "Levels " .. Logic.FormatLevelRange(min, max, codeFor)
+end
+
 function Logic.IsCommandRunnable(access, devMode)
   local playerOrHidden = access == "player" or access == "hidden"
   return playerOrHidden or devMode == true

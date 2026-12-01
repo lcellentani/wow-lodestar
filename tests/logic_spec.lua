@@ -1165,6 +1165,84 @@ describe("InstancesOfZone", function()
   end)
 end)
 
+describe("FactionColor", function()
+  local function expectColor(faction, er, eg, eb)
+    local r, g, b = Logic.FactionColor(faction)
+    assert(r == er, "faction " .. tostring(faction) .. " expected r " .. tostring(er) .. ", got " .. tostring(r))
+    assert(g == eg, "faction " .. tostring(faction) .. " expected g " .. tostring(eg) .. ", got " .. tostring(g))
+    assert(b == eb, "faction " .. tostring(faction) .. " expected b " .. tostring(eb) .. ", got " .. tostring(b))
+  end
+
+  it("returns blue for Alliance", function()
+    expectColor("Alliance", 0.25, 0.55, 1)
+  end)
+
+  it("returns red for Horde", function()
+    expectColor("Horde", 1, 0.25, 0.2)
+  end)
+
+  it("returns white for Contested", function()
+    expectColor("Contested", 1, 1, 1)
+  end)
+
+  it("returns nil for an empty faction", function()
+    expectColor("", nil, nil, nil)
+  end)
+
+  it("returns nil for an unknown faction", function()
+    expectColor("Scourge", nil, nil, nil)
+  end)
+end)
+
+describe("FactionIcon", function()
+  local function expectIcon(faction, expectedName)
+    local name = Logic.FactionIcon(faction)
+    assert(name == expectedName,
+      "faction " .. tostring(faction) .. " expected icon name " .. tostring(expectedName) .. ", got " .. tostring(name))
+  end
+
+  it("returns the Alliance atlas", function()
+    expectIcon("Alliance", "UI-HUD-UnitFrame-SmallCircle-Alliance")
+  end)
+
+  it("returns the Horde atlas", function()
+    expectIcon("Horde", "UI-HUD-UnitFrame-SmallCircle-Horde")
+  end)
+
+  it("returns nil for Contested", function()
+    expectIcon("Contested", nil)
+  end)
+
+  it("returns nil for an empty faction", function()
+    expectIcon("", nil)
+  end)
+
+  it("returns nil for an unknown faction", function()
+    expectIcon("Scourge", nil)
+  end)
+end)
+
+describe("FormatLevelsLine", function()
+  local function fakeCode(level)
+    return "<" .. level .. ">"
+  end
+
+  it("prefixes a level range with Levels", function()
+    local result = Logic.FormatLevelsLine(15, 25, fakeCode)
+    assert(result == "Levels <15>15|r-<25>25|r", "got " .. tostring(result))
+  end)
+
+  it("prefixes a single level with Levels", function()
+    local result = Logic.FormatLevelsLine(18, 18, fakeCode)
+    assert(result == "Levels <18>18|r", "got " .. tostring(result))
+  end)
+
+  it("returns No level data when the minimum is nil", function()
+    local result = Logic.FormatLevelsLine(nil, nil, fakeCode)
+    assert(result == "No level data", "got " .. tostring(result))
+  end)
+end)
+
 describe("IsCommandRunnable", function()
   it("accept a player command outside dev mode", function()
     local canRun = Logic.IsCommandRunnable("player", false)
