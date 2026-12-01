@@ -117,7 +117,7 @@ Also deferred: any fix for pins that draw their own tooltip frame (P62 only look
 
 ---
 
-### Phase 2: Skull-only threat pins — Not Started
+### Phase 2: Skull-only threat pins — In Progress (Tasks 2.1-2.2 done, `2dd9f2c`, `db13ccd`; 2026-12-01 quick look: skull pins on Kalimdor small and maximized, Eastern Kingdoms maximized, no error)
 
 **Objective:** Both maps show the skull disc with no tab, at the same positions and in the same colors as today.
 
@@ -145,6 +145,7 @@ The tasks in this phase land together: the mixin, the templates and the module c
 
 **File:** `Pins.xml`, `Modules/ThreatOverlay.lua`, `Modules/ZoneLabels.lua`
 **Tag:** T4 — mechanical follow-up to 2.1, in my files.
+**Actual:** the user changed the two `AcquirePin` calls with Task 2.1, so they are in the [T2] commit `2dd9f2c`; `Pins.xml` is the [T4] commit `db13ccd`. The Eastern Kingdoms small map needs a character there (ThreatOverlay draws only around the player's zone), so it waits for P62 check 1.
 
 **Changes:**
 - Remove the `Range`, `TabEdge`, `Tab` and `ShadowTab` regions from both threat templates, and update the header comment.
