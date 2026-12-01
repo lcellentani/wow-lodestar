@@ -158,11 +158,11 @@ Clean up:
 8. The Contested divider: a 1-pixel inline texture from `Media/probe-white` between the two icons, 18 high, light grey. Out of the map, each line alone, in order; screenshot, please. Expect `Deadwind Pass` with the Alliance icon, a thin grey upright line, then the Horde icon, all on the name line:
 
 ```
-/run P_a="TA:UI-HUD-UnitFrame-SmallCircle-" P_d=" TTInterface\AddOns\Lodestar\Media\probe-white:18:1:0:0:64:64:0:64:0:64:200:200:200Tt "
+/run P_a="\124A:UI-HUD-UnitFrame-SmallCircle-" P_d=" \124TInterface\\AddOns\\Lodestar\\Media\\probe-white:18:1:0:0:64:64:0:64:0:64:200:200:200\124t "
 ```
 
 ```
-/run local t=LodestarTooltip t:SetOwner(UIParent,"ANCHOR_CURSOR") t:SetMinimumWidth(160) t:AddDoubleLine("Deadwind Pass",P_a.."Alliance:27:24Ta"..P_d..P_a.."Horde:27:24Ta") t:AddLine("Contested") t:Show()
+/run local t=LodestarTooltip t:SetOwner(UIParent,"ANCHOR_CURSOR") t:SetMinimumWidth(160) t:AddDoubleLine("Deadwind Pass",P_a.."Alliance:27:24\124a"..P_d..P_a.."Horde:27:24\124a") t:AddLine("Contested") t:Show()
 ```
 
 ```
