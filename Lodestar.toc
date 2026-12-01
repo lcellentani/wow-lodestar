@@ -14,6 +14,7 @@ Data\Instances.lua
 Modules\ZoneLabels.lua
 Modules\ThreatOverlay.lua
 Modules\Instances.lua
+Modules\Tooltip.lua
 Pins.xml
 Debug.lua
 Place.lua
