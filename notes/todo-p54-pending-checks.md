@@ -15,7 +15,9 @@ Tests: the map tick (`OnMapTick`) notices the zone change and redraws, and redra
 
 Not wanted: flicker or errors while standing still.
 
-## [ ] Check 6: in a capital (Undercity)
+## [~] Check 6: in a capital (Undercity)
+
+2026-12-02: passes in Stormwind (P54 in `notes/beta-probes.md`); the city rule works. Left: Undercity's map ID, with a Horde character.
 
 Tests: a city counts as the zone around it. `Data/Zones.lua` links Undercity (`1458`) to Tirisfal (`1420`), but that row is marked **unverified** (vanilla map ID), so this also checks the ID.
 

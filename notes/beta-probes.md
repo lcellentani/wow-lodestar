@@ -65,7 +65,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P51 | traced masks on the map | [x] | 2026-11-07 | live; fit passes, yellow too weak |
 | P52 | combat API | [x] | 2026-11-07 | live |
 | P53 | placement tool | [x] | 2026-11-07 | live; all checks pass (8-9 on 2026-11-08) |
-| P54 | threat markers | [~] | 2026-11-08 | live; 1-4, 7 and 8 pass; 5, 6, 9 pending |
+| P54 | threat markers | [~] | 2026-11-08, 2026-12-02 | live; 1-4, 7 and 8 pass; 6 passes in Stormwind (Undercity's ID still to confirm); 5, 9 pending |
 | P55 | small fonts | [x] | 2026-11-08 | live; SmallOutline is 10 pt with no outline |
 | P56 | large fonts (16 pt range) | [x] | 2026-11-09 | live; 16 pt plain and OUTLINE both work |
 | P57 | stretching the tab texture | [x] | 2026-11-09 | live; `SetTextureSliceMargins` works |
@@ -1744,7 +1744,8 @@ Checklist in `notes/spec-5.4-threat-markers.md`. Result (2026-11-08, live, after
 - 7 passes: `/ls toggle ThreatOverlay` prints off/on/off, markers gone when off.
 - 8 passes (user report): a fight with the small map open on Eastern Kingdoms, no error or blocked-action message, markers stay visible. Switching to Kalimdor and back during the fight hides and redraws them as expected (pins acquired and released in combat without error).
 - Look tuned on 2026-11-08 (screenshots 200747-201628): 10 pt number (P55), plates 18 x 18 and 20 x 14 inside a 2-pixel outline (a 1-pixel outline was tried and dropped), and the skull redrawn from the mockup's shape. A changed texture file with the same name loads on `/reload`; only new files need a client restart (P46).
-- Pending: 5 (crossing a border with the map open), 6 (a city or cave), 9 (level-up recolor; at level 4 the Silverpine 8 should turn orange).
+- 6 passes, in Stormwind instead of Undercity (2026-12-02, live, Alliance character inside Stormwind City; screenshot 212335): the small Eastern Kingdoms map shows skulls on Burning Steppes, Redridge Mountains, Duskwood, Deadwind Pass and Westfall, the five `neighbors` of Elwynn Forest (1429), and none on Elwynn. So the city rule works and Stormwind City's row (1453, `zone = 1429`) is right. Undercity's ID (1458) is still unconfirmed and needs a Horde character.
+- Pending: 5 (crossing a border with the map open), 9 (level-up recolor; at level 4 the Silverpine 8 should turn orange).
 
 ### P55: small font objects (M5 step 5.4, the marker's level number)
 

@@ -65,7 +65,7 @@ ns.Zones = {
   [1435] = { min = 33, max = 50, faction = "Contested", kind = "zone", labelX = 0.558, labelY = 0.762, neighbors = { 1419, 1430, 1433, 2548 } },  -- Swamp of Sorrows, forever, group finder P33
   [1436] = { min = 8,  max = 24, faction = "Alliance",  kind = "zone", labelX = 0.419, labelY = 0.781, neighbors = { 1429, 1431, 1434 } },  -- Westfall, forever, group finder P33
   [1437] = { min = 18, max = 34, faction = "Contested", kind = "zone", labelX = 0.533, labelY = 0.468, neighbors = { 1417, 1426, 1432 } },  -- Wetlands, forever, group finder P33
-  [1453] = { faction = "Alliance", kind = "city", zone = 1429 },  -- Stormwind City, vanilla, unverified
+  [1453] = { faction = "Alliance", kind = "city", zone = 1429 },  -- Stormwind City, vanilla, verified 2026-12-02 (P54 check 6)
   [1455] = { faction = "Alliance", kind = "city", zone = 1426 },  -- Ironforge, vanilla, unverified
   [1458] = { faction = "Horde",    kind = "city", zone = 1420 },  -- Undercity, vanilla, unverified
   [2548] = { min = 33, max = 54, faction = "", kind = "zone", labelX = 0.583, labelY = 0.657, neighbors = { 1418, 1428, 1433, 1435 } },  -- Riverglades, forever, group finder P33
