@@ -73,7 +73,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P59 | instance marker APIs | [x] | 2026-11-15 | live; all present, motion-only mouse works in combat; no fog of war in Stormwind |
 | P60 | instance markers | [~] | 2026-11-22 | live; 1-8 pass after two fixes; 9 and the city rule's negative case pending |
 | P61 | zone Tooltip APIs | [x] | 2026-11-29, 2026-12-02 | live; all pass; cities have small hover areas; faction icons are the portrait atlases `UI-HUD-UnitFrame-SmallCircle-*`; checks 6 (`ClearLines`, separator layout), 7 (icon size, two icons, minimum width) and 8 (Contested divider, icon offsets) added and passed 2026-12-02 |
-| P62 | skull pins and zone Tooltip | [~] | 2026-12-01, 2026-12-02 | live; 1-7 pass; 10 in part (background); 8-10 pending |
+| P62 | skull pins and zone Tooltip | [~] | 2026-12-01, 2026-12-02 | live; 1-8 pass; 10 in part (background); 9-10 pending |
 
 ## Confirmed APIs
 
@@ -1913,7 +1913,8 @@ Checklist in `notes/spec-5.7-skull-pins-tooltip.md`.
 - 6 passes (2026-12-02, live, reveal on; screenshots 192001, 192016, 192049, 192119, 192130). Over Stormwind City's own area: `Stormwind City` with the Alliance icon, no `Levels` line, `Alliance` in blue, the separator, `The Stockade 24-32 Dungeon`. Over Elwynn Forest: `Levels 1-14`, `Alliance`, the separator, the Stockade, no Deadmines. Over Dun Morogh: Gnomeregan and Hall of Thanes. Ironforge's own area, found on the maximized map zoomed in: `Ironforge`, `Alliance`, the separator, Hall of Thanes; hovering the Hall of Thanes marker there shows only its own tooltip (`Ironforge`, `Hall of Thanes 13-20 Dungeon`). The marker sits right next to Blizzard's Ironforge city icon, so telling the two apart needs the zoom; accepted (the door is in the city, at its measured meeting stone, P12). The tooltip background is translucent: pins under it show through dimly, as with any `GameTooltip`.
 - 7 passes (2026-12-02, live): with reveal off, a zone this character never entered shows its name, levels and faction with no separator and no instances; `/ls reveal` with the cursor still on it adds the separator and the instances at once, and a second `/ls reveal` removes them.
 - 10, background (2026-12-02, live, asked after check 6; screenshots 192752, 193205, 193329, 193612, 194008): the zone Tooltip's background let the map show through, and the user asked for it more solid. `LodestarTooltip.NineSlice` exists with `SetCenterColor`; its `Center` texture has the tint 0.09, 0.09, 0.18 at alpha 1 (`GetVertexColor`), `GetAlpha` 1, atlas `Tooltip-NineSlice-Center` (file 4185455): the transparency is in the image itself, so `SetCenterColor` with alpha 1 would change nothing. `Center:SetColorTexture(1, 1, 1, a)` replaces the image with a solid one and keeps the tint: navy at 1, map faintly through at 0.95 (chosen), 0.9 also fine. A rebuild (`SetOwner`, lines, `Show`) puts the template's image back, so the module sets it after every `Show` (`BG_ALPHA` in `Modules/Tooltip.lua`); confirmed in game: 0.95 holds over zone changes and after closing and reopening the map. The marker tooltip is Blizzard's `GameTooltip` and stays as the game draws it.
-- 8, 9 and the rest of 10 pending.
+- 8 passes (2026-12-02, live): with the map open, `/ls toggle Tooltip` hides the zone Tooltip and hovering shows nothing while the pins and markers stay; a second `/ls toggle Tooltip` brings it back on the next hover.
+- 9 and the rest of 10 pending.
 
 ### P63: the release pipeline (release step)
 
