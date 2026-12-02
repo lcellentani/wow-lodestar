@@ -73,7 +73,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P59 | instance marker APIs | [x] | 2026-11-15 | live; all present, motion-only mouse works in combat; no fog of war in Stormwind |
 | P60 | instance markers | [~] | 2026-11-22 | live; 1-8 pass after two fixes; 9 and the city rule's negative case pending |
 | P61 | zone Tooltip APIs | [x] | 2026-11-29, 2026-12-02 | live; all pass; cities have small hover areas; faction icons are the portrait atlases `UI-HUD-UnitFrame-SmallCircle-*`; checks 6 (`ClearLines`, separator layout), 7 (icon size, two icons, minimum width) and 8 (Contested divider, icon offsets) added and passed 2026-12-02 |
-| P62 | skull pins and zone Tooltip | [~] | 2026-12-01, 2026-12-02 | live; 1-6 pass; 7-10 pending |
+| P62 | skull pins and zone Tooltip | [~] | 2026-12-01, 2026-12-02 | live; 1-7 pass; 8-10 pending |
 
 ## Confirmed APIs
 
@@ -1911,7 +1911,8 @@ Checklist in `notes/spec-5.7-skull-pins-tooltip.md`.
 - 4 passes (2026-12-02, live; P14/P15 repeat for M5, `taintLog 1` then `/reload`): in a fight, small map open with hovers over a zone, a skull and a marker and an ability cast with the map open; the same on the maximized map; then the map closed, the fight ended, the map opened and closed once more, `taintLog 0`, `/reload`. No error popup and no "Interface action failed" message; no `Logs/taint.log` was written (there was none before the run). The log was turned off before the last `/reload`, and no ability was cast after closing the map, so a short rerun followed (`taintLog 1`, `/reload`, a fight with the map opened, hovered and closed, an ability cast after closing while still in combat, `/reload`, `taintLog 0`): no error, no blocked action, and still no `taint.log`.
 - 5 passes (2026-12-02, live, reveal on, maximized map; screenshots 191711, 191719): with the tabs gone, the entrances P60 check 6 found covered are readable on both continents (the user's look: everything correct). For check 10, markers still touching a skull's edge: the Ahn'Qiraj raid marker at the lower left of the Silithus skull, a dungeon marker at the edge of the Swamp of Sorrows skull, the Deadmines beside the Westfall skull, and possibly one at the left edge of the Desolace skull; markers draw under the skulls. Moonglade's Tooltip in the same screenshot shows the Contested icons with the divider.
 - 6 passes (2026-12-02, live, reveal on; screenshots 192001, 192016, 192049, 192119, 192130). Over Stormwind City's own area: `Stormwind City` with the Alliance icon, no `Levels` line, `Alliance` in blue, the separator, `The Stockade 24-32 Dungeon`. Over Elwynn Forest: `Levels 1-14`, `Alliance`, the separator, the Stockade, no Deadmines. Over Dun Morogh: Gnomeregan and Hall of Thanes. Ironforge's own area, found on the maximized map zoomed in: `Ironforge`, `Alliance`, the separator, Hall of Thanes; hovering the Hall of Thanes marker there shows only its own tooltip (`Ironforge`, `Hall of Thanes 13-20 Dungeon`). The marker sits right next to Blizzard's Ironforge city icon, so telling the two apart needs the zoom; accepted (the door is in the city, at its measured meeting stone, P12). The tooltip background is translucent: pins under it show through dimly, as with any `GameTooltip`.
-- 7-10 pending.
+- 7 passes (2026-12-02, live): with reveal off, a zone this character never entered shows its name, levels and faction with no separator and no instances; `/ls reveal` with the cursor still on it adds the separator and the instances at once, and a second `/ls reveal` removes them.
+- 8-10 pending.
 
 ### P63: the release pipeline (release step)
 
