@@ -68,7 +68,7 @@ ns.Zones = {
   [1453] = { faction = "Alliance", kind = "city", zone = 1429 },  -- Stormwind City, vanilla, verified 2026-12-02 (P54 check 6)
   [1455] = { faction = "Alliance", kind = "city", zone = 1426 },  -- Ironforge, vanilla, unverified
   [1458] = { faction = "Horde",    kind = "city", zone = 1420 },  -- Undercity, vanilla, unverified
-  [2548] = { min = 33, max = 54, faction = "Contested", kind = "zone", labelX = 0.583, labelY = 0.657, neighbors = { 1418, 1428, 1433, 1435 } },  -- Riverglades, forever, group finder P33; faction by the user (2026-12-02): every neighbor is Contested and the game gives no faction (P64)
+  [2548] = { min = 33, max = 54, faction = "Contested", kind = "zone", labelX = 0.583, labelY = 0.657, neighbors = { 1418, 1428, 1433, 1435 } },  -- Riverglades, forever, group finder P33; faction Contested per Wowhead (2026-12-02; the game gives none, P64)
 
   -- Off the continents: a zone under the world map (947), P5
   [2521] = { min = 1,  max = 14, faction = "", kind = "zone" },  -- Zephras Isle, forever, group finder P33
