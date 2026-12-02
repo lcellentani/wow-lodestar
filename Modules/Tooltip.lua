@@ -14,6 +14,12 @@ local ICON_WIDTH = math.floor(ICON_HEIGHT * 24 / 27 + 0.5) -- 18
 -- Draws the icons this many pixels right without moving their box, so the emblems' empty
 -- margins don't add to the tooltip's right padding (P61 check 8).
 local ICON_SHIFT = 5
+-- Between the two icons of a Contested zone: a 1-pixel line from our white texture, about
+-- 2/3 of the icon height, light grey (r, g, b 0-255 in the last three fields). Drawn 1 px
+-- right of its box so it sits centered between the emblems, plus the icons' shift
+-- (P61 check 8).
+local DIVIDER = "|TInterface\\AddOns\\Lodestar\\Media\\probe-white:14:1:" .. (1 + ICON_SHIFT)
+  .. ":0:64:64:0:64:0:64:200:200:200|t"
 -- Narrowest tooltip, so short ones (Deadwind Pass, Contested) don't look cramped.
 -- SetMinimumWidth works on our tooltip (P61 check 7); the value is tuned in game.
 local MIN_WIDTH = 160
@@ -97,10 +103,10 @@ local function Build(mapID)
   tooltip:ClearLines()
   separator:Hide() -- ClearLines does not know about it (P61 check 6)
 
-  -- 1. Name, with the faction icon top right for Alliance and Horde.
-  local icon = ns.Logic.FactionIcon(info.faction)
-  if icon ~= nil then
-    tooltip:AddDoubleLine(name, "|A:" .. icon .. ":" .. ICON_HEIGHT .. ":" .. ICON_WIDTH .. ":" .. ICON_SHIFT .. ":0|a")
+  -- 1. Name, with the faction icon top right; both icons for Contested.
+  local icons = ns.Logic.FactionIconMarkup(info.faction, ICON_WIDTH, ICON_HEIGHT, ICON_SHIFT, DIVIDER)
+  if icons ~= nil then
+    tooltip:AddDoubleLine(name, icons)
   else
     tooltip:AddLine(name)
   end
