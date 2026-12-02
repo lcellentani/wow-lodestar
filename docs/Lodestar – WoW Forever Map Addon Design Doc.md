@@ -371,6 +371,8 @@ Classic Era maps do not show a tooltip when hovering a zone, only a one-line nam
 
 ## Quest tracking (v2, proposed 2026-11-18)
 
+**On hold (decided 2026-12-03).** The user already relies on the DungeonJournal addon for quests tied to dungeons, so that part (quest lists in the instance and zone tooltips, chains into dungeons, step 6) is dropped: Lodestar would only replicate it. Questie also does much of the remaining quest tracking, so the user is playing with Questie for a while before reassessing whether anything is left that only Lodestar should do (a candidate: per-zone counts of available quests on continent maps, if Questie does not already show them). If nothing is, M7 leaves the roadmap. The proposal below is kept as written until then.
+
 **Why.** At higher levels, many quests, dungeon quests above all, sit at the end of long chains that start at much lower levels, often in another zone. The zone labels answer "where should I be?"; quest tracking answers "what have I done, what is open, and what am I missing?". Questie covers part of this, but Lodestar runs alone (see Non-goals) and the behavior here is tailored: the map's scope sets the detail, and chains are first-class.
 
 **What the user decided (2026-11-18)**
@@ -638,7 +640,7 @@ There is no hard deadline. The aim is to use the beta (until Oct 21, 2026) for a
 5. **M4, overlays:** ZoneLabels works on the continent maps.
 6. **M5, MVP complete:** Instances, Tooltip and ThreatOverlay work (threat markers on the small map, decided 2026-11-07 after P45-P51), ZoneLabels moves to the maximized map with hand-placed anchors (done 2026-11-08, step 5.3), and all seven success criteria in the Overview pass. *(Steps 5.1-5.7 built by 2026-12-02: Instances in 5.6, the Tooltip with skull-only threat pins in 5.7.)*
 7. **M6, v2:** waypoints, unexplored areas and map look and feel, in the order the API allows.
-8. **M7, quest tracking:** the steps in "Quest tracking", starting with the quest probes and a one-zone data slice. Starts after the MVP (M5); its order against M6 is open.
+8. **M7, quest tracking:** the steps in "Quest tracking", starting with the quest probes and a one-zone data slice. Starts after the MVP (M5); its order against M6 is open. *(On hold since 2026-12-03: dungeon quests dropped for DungeonJournal; the rest reassessed after a while of play with Questie, see "Quest tracking".)*
 
 **Risks**
 
