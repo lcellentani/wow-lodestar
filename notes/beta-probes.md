@@ -73,7 +73,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P59 | instance marker APIs | [x] | 2026-11-15 | live; all present, motion-only mouse works in combat; no fog of war in Stormwind |
 | P60 | instance markers | [~] | 2026-11-22 | live; 1-8 pass after two fixes; 9 and the city rule's negative case pending |
 | P61 | zone Tooltip APIs | [x] | 2026-11-29, 2026-12-02 | live; all pass; cities have small hover areas; faction icons are the portrait atlases `UI-HUD-UnitFrame-SmallCircle-*`; checks 6 (`ClearLines`, separator layout), 7 (icon size, two icons, minimum width) and 8 (Contested divider, icon offsets) added and passed 2026-12-02 |
-| P62 | skull pins and zone Tooltip | [~] | 2026-12-01, 2026-12-02 | live; 1-8 pass; 9 in part (Tooltip at a level-up pending in play); 10 in part |
+| P62 | skull pins and zone Tooltip | [~] | 2026-12-01, 2026-12-02 | live; 1-8 and 10 pass; 9 in part (Tooltip at a level-up pending in play, `notes/todo-p62-pending-checks.md`) |
 
 ## Confirmed APIs
 
@@ -1915,7 +1915,7 @@ Checklist in `notes/spec-5.7-skull-pins-tooltip.md`.
 - 10, background (2026-12-02, live, asked after check 6; screenshots 192752, 193205, 193329, 193612, 194008): the zone Tooltip's background let the map show through, and the user asked for it more solid. `LodestarTooltip.NineSlice` exists with `SetCenterColor`; its `Center` texture has the tint 0.09, 0.09, 0.18 at alpha 1 (`GetVertexColor`), `GetAlpha` 1, atlas `Tooltip-NineSlice-Center` (file 4185455): the transparency is in the image itself, so `SetCenterColor` with alpha 1 would change nothing. `Center:SetColorTexture(1, 1, 1, a)` replaces the image with a solid one and keeps the tint: navy at 1, map faintly through at 0.95 (chosen), 0.9 also fine. A rebuild (`SetOwner`, lines, `Show`) puts the template's image back, so the module sets it after every `Show` (`BG_ALPHA` in `Modules/Tooltip.lua`); confirmed in game: 0.95 holds over zone changes and after closing and reopening the map. The marker tooltip is Blizzard's `GameTooltip` and stays as the game draws it.
 - 8 passes (2026-12-02, live): with the map open, `/ls toggle Tooltip` hides the zone Tooltip and hovering shows nothing while the pins and markers stay; a second `/ls toggle Tooltip` brings it back on the next hover.
 - 9 in part: the skulls' recolor on a level-up was seen with a Horde Paladin before this step (pins still with their tab); the fit-color code in `OnAcquired` is unchanged. The zone Tooltip's rebuild at a level-up is pending in play (`notes/todo-p62-pending-checks.md`).
-- The rest of 10 pending.
+- 10, the rest (2026-12-02, live; screenshot 194556): the separator sits centered in its gap (checks 3 and 6); Alliance blue, Horde red (The Barrens) and Contested white read well on the dark background, and Contested shows both icons with the divider (check 5, Moonglade); the disc sizes, 22 small and 30 maximized, are fine without the tab; no disagreement seen between Blizzard's area title and the Tooltip near city edges, and no pin drawing its own tooltip frame next to ours. Markers still touching a skull's edge (check 5) and some skull points go to a placement pass, a separate task after this step. Follow-up named: that placement pass.
 
 ### P63: the release pipeline (release step)
 

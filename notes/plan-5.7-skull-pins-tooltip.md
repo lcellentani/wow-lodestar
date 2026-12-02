@@ -272,7 +272,7 @@ The tasks in this phase land together: the mixin, the templates and the module c
 
 ---
 
-### Phase 4: P62 in game and wrap-up — Not Started
+### Phase 4: P62 in game and wrap-up — In Progress (Task 4.1 done 2026-12-02, one check left in play)
 
 **Objective:** The step is verified in game and the records match the code.
 
@@ -289,6 +289,8 @@ The tasks in this phase land together: the mixin, the templates and the module c
 **Acceptance Criteria:**
 - Checks 1-9 pass. Check 10 has its observations written down, with follow-ups named if any.
 - Combat produces no error and no blocked-action message.
+
+**Actual (2026-12-02):** checks 1-8 and 10 pass. Check 9 passes in part: the skulls' recolor was seen before this step, the Tooltip's rebuild at a level-up waits for a ding in play (`notes/todo-p62-pending-checks.md`). Check 4 was rerun once to cast after closing the map with the taint log still on. Check 10 added one change in my module: the background was translucent in the template's own image, so `BG_ALPHA` 0.95 replaces it after every `Show` (`14682a0`). No new global, so `.luacheckrc` is unchanged. Follow-up outside the plan: a placement pass for skulls that still touch markers.
 
 #### Task 4.2: Docs and status
 
