@@ -4,7 +4,9 @@ Written 2026-11-13. Checks 1-4, 7 and 8 of P54 passed on 2026-11-08 (`notes/beta
 
 Character: the level-1 Paladin in Deathknell, Tirisfal Glades. Checks 5 and 6 take about ten minutes.
 
-## [ ] Check 5: crossing a border with the map open
+## [x] Check 5: crossing a border with the map open
+
+2026-12-02: passes, Elwynn Forest to Redridge Mountains (P54 in `notes/beta-probes.md`).
 
 Tests: the map tick (`OnMapTick`) notices the zone change and redraws, and redraws only when the zone changes.
 
