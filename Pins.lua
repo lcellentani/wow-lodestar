@@ -33,7 +33,8 @@ function LodestarInstancePinMixin:OnLoad()
 end
 
 -- group comes from Logic.GroupByPosition; x, y are already projected by the module;
--- size is the marker's side for the map size shown (20 small, 28 maximized).
+-- size is the marker's side for the map size shown (SIZE_SMALL or SIZE_LARGE in
+-- Modules/Instances.lua).
 function LodestarInstancePinMixin:OnAcquired(group, x, y, size)
   self.group = group
   self:SetSize(size, size)

@@ -8,7 +8,8 @@ local addonName, ns = ...
 local TEMPLATE = "LodestarInstancePinTemplate"
 
 -- Marker side in pixels: 24 on the small map, 32 on the maximized one, a little above the
--- large threat disc (32); 28 from P60 check 6, raised to 32 on trial 2026-11-22.
+-- large threat disc (30); 28 from P60 check 6, raised to 32 on trial 2026-11-22; small
+-- raised from 20 to 24 on trial 2026-12-02.
 local SIZE_SMALL = 24
 local SIZE_LARGE = 32
 
