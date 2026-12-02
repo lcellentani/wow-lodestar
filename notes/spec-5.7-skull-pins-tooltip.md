@@ -1,6 +1,6 @@
 # M5 step 5.7: skull-only threat pins and the zone Tooltip
 
-Status: Draft, written 2026-11-22. Two decisions confirmed by the user the same day: the Tooltip follows the cursor, and the work is split as in step 5.6 (below). The three open questions at the end were answered on 2026-11-29, and P61 passed the same day; the plan comes next. Probe numbers reserved: **P61** (API checks, before any code) and **P62** (the step in game).
+Status: Draft, written 2026-11-22. Two decisions confirmed by the user the same day: the Tooltip follows the cursor, and the work is split as in step 5.6 (below). The three open questions at the end were answered on 2026-11-29, and P61 passed the same day. Plan: `notes/plan-5.7-skull-pins-tooltip.md`; built through its Phase 3, and the P62 checklist written, on 2026-12-02. Probe numbers reserved: **P61** (API checks, before any code) and **P62** (the step in game).
 Design doc reference: "Feature set" (Two map sizes, Discovery), "Difficulty colors", "Tooltip" and "ThreatOverlay" (Module specs, including the 2026-11-22 note), "Map tick" and "No taint" (Architecture).
 
 ## What this step is for
@@ -171,4 +171,55 @@ Clean up:
 
 ## P62: the step in game (after the code)
 
-Filled in with the plan; it will cover the five points of "What this step is for", the city branch, `/ls reveal` and `/ls toggle Tooltip`, a level-up recolor, combat, and a look at pin size and draw order without the tab.
+Written 2026-12-02 (plan Task 3.3). `/reload` is enough (no new texture files). Other addons off, reveal off unless a check says otherwise. Checks 1-5 are the five points of "What this step is for"; checks 6-10 cover the rest.
+
+1. **Skull pins** (point 1): on both continents at both map sizes, a colored skull on a dark disc, no tab and no number. Same positions and colors as before the step; on the small map only the neighbors of your zone, on the maximized map every zone. The Eastern Kingdoms small map needs a character there (Phase 2's quick look had only Kalimdor). Screenshot of each continent maximized.
+2. **Hover** (point 2), continent map:
+   - a zone away from its skull, then its skull: the same Tooltip, which follows the cursor;
+   - your own zone (it has no skull): its Tooltip like any other;
+   - from one zone straight into the next: the Tooltip changes with no flicker of an empty one;
+   - leave the canvas: the quest log beside the small map, the title bar, the continent drop-down, the open sea. The Tooltip hides each time and comes back when the cursor returns to a zone;
+   - close the map with the cursor on a zone (`M` or Escape): the Tooltip goes with it, and does not come back on reopening until the cursor moves over a zone.
+3. **Instance marker** (point 3): hover a marker on the continent; only its own tooltip shows (dungeon name and range), never both. Move off it onto the zone: the zone Tooltip comes back.
+4. **Combat** (point 4, P14/P15 repeat): in a fight, open the map at each size, hover a zone, a skull and an instance marker, close the map, then use an action bar ability while still in combat. No error popup and no "Interface action failed because of an AddOn" message. Optional, for a log: the first line before `/reload`, the second afterwards; no Lodestar line in `Logs/taint.log`.
+
+```
+/console taintLog 1
+```
+
+```
+/console taintLog 0
+```
+
+5. **Entrances under the old tabs** (point 5): with reveal on (check 7), the markers P60 check 6 found half covered are readable on the maximized map: Shadowfang Keep, Maraudon, the Ahn'Qiraj marker, Onyxia's Lair, and the Westfall, Searing Gorge and Desolace markers near their skulls.
+6. **Cities:**
+   - over Stormwind City's own area: `Stormwind City` with the Alliance icon, no `Levels` line, `Alliance` in blue, then the Stockade;
+   - over Elwynn Forest: `Levels 1-14`, `Alliance`, the separator, the Stockade, and no Deadmines (it is in Westfall);
+   - over Dun Morogh (a character who has been there, or reveal on): Hall of Thanes in its list. Ironforge's own area is a few pixels; finding it is a bonus.
+7. **Not entered, then reveal:** with reveal off, a zone this character has never entered that holds an instance (Silithus, Burning Steppes, Eastern Plaguelands...): name, levels and faction, no separator and no instances. Then, with the cursor still on the zone:
+
+```
+/ls reveal
+```
+
+   The instances appear without moving the mouse (the Tooltip rebuilds when reveal changes). Run it again to turn reveal off; they go.
+8. **Toggle,** map open, cursor on a zone. The first line hides the Tooltip for good (hovering shows nothing); the second brings it back on the next hover. Pins and markers stay throughout:
+
+```
+/ls toggle Tooltip
+```
+
+```
+/ls toggle Tooltip
+```
+
+9. **Level-up,** whenever the character next levels (can wait for play): with the map open on a zone near the edge of your range, the open Tooltip's range colors change at the ding, and so do the skull colors. If the map was closed, both show the new colors on opening.
+10. **A look,** with notes rather than a pass or fail:
+    - the separator sits centered in the gap, ending at the text padding on both sides;
+    - the faction blue and red read well on the dark tooltip, and Contested (Deadwind Pass) shows both icons with the divider;
+    - the disc sizes (22 small, 30 maximized) without the tab: too big, too small, fine;
+    - markers and skulls that still overlap, and which draws on top;
+    - near a city's edge, whether Blizzard's area title and the Tooltip name different places (a pixel or two is expected, P61);
+    - any pin on the map that draws its own tooltip frame and so shows next to ours (none expected with other addons off).
+
+Claude records P62 in `notes/beta-probes.md`, fixes anything in its own files, and sends anything in yours back as review notes.

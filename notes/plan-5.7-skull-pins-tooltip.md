@@ -4,7 +4,7 @@
 |-------|-------|
 | **Spec** | `notes/spec-5.7-skull-pins-tooltip.md` |
 | **Date** | 2026-11-29 |
-| **Status** | In Progress (2/4 phases done) |
+| **Status** | In Progress (3/4 phases done) |
 | **Effort** | 3 sessions: Phases 1-2 (your Logic functions, the pin change); Phase 3 (the Tooltip module); Phase 4 (P62 in game, with the docs wrap-up right after) |
 
 ---
@@ -179,7 +179,7 @@ The tasks in this phase land together: the mixin, the templates and the module c
 
 ---
 
-### Phase 3: Zone Tooltip — In Progress (Tasks 3.1-3.2 done; 2026-12-02: the Stockade marker shows with reveal off; the Tooltip works over Elwynn, Tirisfal (with Ruins of Lordaeron), Redridge, Deadwind Pass and Riverglades)
+### Phase 3: Zone Tooltip — Done (2026-12-02: the Stockade marker shows with reveal off; the Tooltip works over Elwynn, Tirisfal (with Ruins of Lordaeron), Redridge, Deadwind Pass and Riverglades)
 
 **Objective:** `LodestarTooltip` follows the cursor over continent zones with the spec's lines, and hides by the spec's rules.
 
@@ -265,6 +265,8 @@ The tasks in this phase land together: the mixin, the templates and the module c
 **Acceptance Criteria:**
 - Each spec point 1-5 maps to at least one P62 check.
 - Each command is in its own code block and under 255 characters.
+
+**Actual:** written 2026-12-02 as planned; check 2 also covers closing the map with the cursor on a zone, check 4 carries the optional `taintLog` lines from P15, check 6 holds the Task 3.2 Elwynn acceptance, and check 10 adds the Contested icons and a look for pins with their own tooltip frame.
 
 **Rollback:** git revert the Phase 3 commit(s) together with Phase 2's. Phase 2 alone leaves pins with no range shown anywhere, and the spec ships the two together, so it is never released without Phase 3.
 
