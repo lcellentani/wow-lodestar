@@ -73,7 +73,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P59 | instance marker APIs | [x] | 2026-11-15 | live; all present, motion-only mouse works in combat; no fog of war in Stormwind |
 | P60 | instance markers | [~] | 2026-11-22 | live; 1-8 pass after two fixes; 9 and the city rule's negative case pending |
 | P61 | zone Tooltip APIs | [x] | 2026-11-29, 2026-12-02 | live; all pass; cities have small hover areas; faction icons are the portrait atlases `UI-HUD-UnitFrame-SmallCircle-*`; checks 6 (`ClearLines`, separator layout), 7 (icon size, two icons, minimum width) and 8 (Contested divider, icon offsets) added and passed 2026-12-02 |
-| P62 | skull pins and zone Tooltip | [~] | 2026-12-01, 2026-12-02 | live; 1 passes; 2-10 pending |
+| P62 | skull pins and zone Tooltip | [~] | 2026-12-01, 2026-12-02 | live; 1-2 pass; 3-10 pending |
 
 ## Confirmed APIs
 
@@ -1906,7 +1906,8 @@ Commands in `notes/spec-5.7-skull-pins-tooltip.md`.
 Checklist in `notes/spec-5.7-skull-pins-tooltip.md`.
 
 - 1 passes (live, other addons off; screenshots 2026-12-01 234958 and 235005, 2026-12-02 184054): Kalimdor and Eastern Kingdoms maximized, Eastern Kingdoms small. Each pin is a colored skull on a dark disc with a thin edge, no tab and no number, in the fit colors (red, yellow, grey). On the small map only the neighbors of the player's zone have one; on the maximized maps every zone. Positions as before. Some points could sit better; the user leaves a placement pass for a separate task after this step, outside the plan.
-- 2-10 pending.
+- 2 passes (2026-12-02, live): the Tooltip shows over a zone and over its skull, follows the cursor, shows over the player's own zone, and changes when the cursor moves from one zone to the next. It hides over the quest log, the title bar, the continent drop-down and the open sea, and comes back over a zone; it closes with the map and does not come back on reopening until the cursor is over a zone.
+- 3-10 pending.
 
 ### P63: the release pipeline (release step)
 
