@@ -4,7 +4,7 @@
 |-------|-------|
 | **Spec** | `notes/spec-5.7-skull-pins-tooltip.md` |
 | **Date** | 2026-11-29 |
-| **Status** | In Progress (3/4 phases done) |
+| **Status** | Done (4/4 phases done) |
 | **Effort** | 3 sessions: Phases 1-2 (your Logic functions, the pin change); Phase 3 (the Tooltip module); Phase 4 (P62 in game, with the docs wrap-up right after) |
 
 ---
@@ -272,7 +272,7 @@ The tasks in this phase land together: the mixin, the templates and the module c
 
 ---
 
-### Phase 4: P62 in game and wrap-up — In Progress (Task 4.1 done 2026-12-02, one check left in play)
+### Phase 4: P62 in game and wrap-up — Done (2026-12-02; one check left in play)
 
 **Objective:** The step is verified in game and the records match the code.
 
@@ -308,6 +308,8 @@ The tasks in this phase land together: the mixin, the templates and the module c
 **Acceptance Criteria:**
 - Nothing in the doc or CLAUDE.md still describes a range tab on the pins, or the Tooltip as future work.
 - `scripts/check.ps1` passes.
+
+**Actual (2026-12-02):** design doc: success criteria 2, 4 (met) and 6, the feature table, ZoneLabels and Instances notes, the Tooltip "Built" note (hide rules, lines, entered rule, separator, width and background) and ThreatOverlay's Look, sizes and art without the tab; `CLAUDE.md` status through 5.7, next step left for a new session; spec status Done.
 
 **Rollback:** git revert the Phase 4 commit(s).
 

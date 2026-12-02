@@ -1,6 +1,6 @@
 # M5 step 5.7: skull-only threat pins and the zone Tooltip
 
-Status: Draft, written 2026-11-22. Two decisions confirmed by the user the same day: the Tooltip follows the cursor, and the work is split as in step 5.6 (below). The three open questions at the end were answered on 2026-11-29, and P61 passed the same day. Plan: `notes/plan-5.7-skull-pins-tooltip.md`; built through its Phase 3, and the P62 checklist written, on 2026-12-02. Probe numbers reserved: **P61** (API checks, before any code) and **P62** (the step in game).
+Status: Done 2026-12-02 (P62 passed; the Tooltip's level-up rebuild is left to play, `notes/todo-p62-pending-checks.md`). Written 2026-11-22. Two decisions confirmed by the user the same day: the Tooltip follows the cursor, and the work is split as in step 5.6 (below). The three open questions at the end were answered on 2026-11-29, and P61 passed the same day. Plan: `notes/plan-5.7-skull-pins-tooltip.md`; built through its Phase 3, and the P62 checklist written, on 2026-12-02. Probe numbers reserved: **P61** (API checks, before any code) and **P62** (the step in game).
 Design doc reference: "Feature set" (Two map sizes, Discovery), "Difficulty colors", "Tooltip" and "ThreatOverlay" (Module specs, including the 2026-11-22 note), "Map tick" and "No taint" (Architecture).
 
 ## What this step is for
