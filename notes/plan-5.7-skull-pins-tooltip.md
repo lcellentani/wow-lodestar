@@ -179,7 +179,7 @@ The tasks in this phase land together: the mixin, the templates and the module c
 
 ---
 
-### Phase 3: Zone Tooltip — In Progress (Task 3.1 done, `88b4193`; 2026-12-02: the Stockade marker shows with reveal off, no error)
+### Phase 3: Zone Tooltip — In Progress (Tasks 3.1-3.2 done; 2026-12-02: the Stockade marker shows with reveal off; the Tooltip works over Elwynn, Tirisfal (with Ruins of Lordaeron), Redridge, Deadwind Pass and Riverglades)
 
 **Objective:** `LodestarTooltip` follows the cursor over continent zones with the spec's lines, and hides by the spec's rules.
 
@@ -238,6 +238,12 @@ The tasks in this phase land together: the mixin, the templates and the module c
   - `Alliance` in blue;
   - separator;
   - the Stockade, with the Deadmines absent (the Deadmines is in Westfall).
+
+**Actual:**
+- Task 3.1 `88b4193`; module `65d55f0` (also rebuilds when `/ls reveal` changes, and re-shows if something else hid it).
+- Before the module: P61 check 6 (`ClearLines`, separator anchored from the empty double line's left text to its right text).
+- After the first look, the user's follow-ups (P61 checks 7-8, spec decisions 2026-12-02): icon 20 high at the atlas ratio (18 wide), drawn 5 px right of its box; `MIN_WIDTH` 160; Contested shows both icons with a thin grey divider (`c730c60`, `ecd3eed`), built by the user's `Logic.FactionIconMarkup` ([T2] `6e3e751`).
+- Data gap seen in game: Riverglades (and the other Forever zones) have `faction = ""`, so no faction line or icon; the user collects the in-game PvP status on entering.
 
 #### Task 3.3: P62 checklist in the spec
 
