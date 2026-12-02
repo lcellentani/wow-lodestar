@@ -74,6 +74,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P60 | instance markers | [~] | 2026-11-22 | live; 1-8 pass after two fixes; 9 and the city rule's negative case pending |
 | P61 | zone Tooltip APIs | [x] | 2026-11-29, 2026-12-02 | live; all pass; cities have small hover areas; faction icons are the portrait atlases `UI-HUD-UnitFrame-SmallCircle-*`; checks 6 (`ClearLines`, separator layout), 7 (icon size, two icons, minimum width) and 8 (Contested divider, icon offsets) added and passed 2026-12-02 |
 | P62 | skull pins and zone Tooltip | [~] | 2026-12-01, 2026-12-02 | live; 1-8 and 10 pass; 9 in part (Tooltip at a level-up pending in play, `notes/todo-p62-pending-checks.md`) |
+| P64 | zone PvP status API | [x] | 2026-12-02 | live; `GetZonePVPInfo` is nil; `C_PvP.GetZonePVPInfo` exists but returns nothing, even in contested Redridge: not usable for `faction` |
 
 ## Confirmed APIs
 
@@ -1934,3 +1935,13 @@ Steps in `notes/spec-release-pipeline.md` ("P63: the step in game"); tasks in `n
 - 4 passes (same screenshot): `/ls` lists `copy`, `log clear` and `toggle` only; `/ls probe` gives `Error: unknown command "probe", type /ls for help`.
 - 5 passes (same screenshot, then `screenshots/Screenshot 2026-11-28 173608.png`): `/ls dev` prints `dev mode on until /reload; type /ls for all commands`, `/ls` then lists all 9 commands (`dev` included) and `/ls probe` runs (7 probes, 0 failed). A second `/ls dev` prints `dev mode off` and `/ls` is back to the 3 player commands. `/ls dev` then `/reload`: the login line is again `v0.2.0-beta1 loaded` and `/ls` lists the 3 player commands.
 - 6 passes (junction restored): the login line reads `Lodestar: @project-version@ loaded (interface 16001), db v1` with no "no access level" warning (`screenshots/Screenshot 2026-11-28 173733.png`). `/ls` with no `/ls dev` lists all 9 commands (reported by the user, no screenshot).
+
+### P64: zone PvP status API (Riverglades' faction)
+
+Asked 2026-12-02 to read a zone's faction in game instead of guessing it, starting with Riverglades (2548, `faction = ""`). Result (2026-12-02, live, Alliance character, user report):
+
+- `/dump GetZonePVPInfo()`: `attempt to call a nil value`. The global does not exist on Forever (Mainline UI).
+- `/dump C_PvP ~= nil, C_PvP and C_PvP.GetZonePVPInfo ~= nil`: `true, true`.
+- `/dump C_PvP.GetZonePVPInfo()` in Riverglades: empty result. In Redridge Mountains, contested in `Data/Zones.lua` (group finder P33): also empty.
+- So the function exists but returns nothing, even in a zone that should be contested; likely Retail behaviour outside War Mode. It cannot fill `faction`, so `faction` stays hand-set data. Not added to `.luacheckrc`.
+- The zone banner on entering Riverglades shows only the name, with no faction line.
