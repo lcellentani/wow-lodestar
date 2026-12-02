@@ -1,0 +1,79 @@
+# Art pass 1: the threat pin, and the art skill it teaches
+
+Status: Draft 2026-12-03, waiting for the user's approval; from a brainstorm the same day. Approach B chosen by the user (below); reviewed by a builder check, three answers folded in. Probe numbers reserved: **P65** (measurements, before any art) and **P66** (the chosen pin in game).
+Design doc reference: "Difficulty colors" (the fit color), "ThreatOverlay" (Module specs), "Two map sizes, two questions" (Feature set). Inputs from the user: `notes/lodestar-art-probes-handoff.md` and `notes/lodestar-art.skill` (the first draft of the `lodestar-art` skill, written in a desktop chat from about 21 screenshots).
+
+## Why
+
+Lodestar's own art feels detached from the game. The user is not an artist and cannot direct art in words, so Claude has to bring the art judgment: measure what the game does, propose concrete options, and let the user choose by looking. The lasting result is a `lodestar-art` skill that makes this repeatable for every later visual (tooltip, settings panel, future pins). The first use, and the source of what the skill says, is the visual the user finds most foreign: the threat pin.
+
+What is foreign about it today (Claude's read, confirmed by the user on 2026-12-03 from screenshots 2026-12-02 230335 and 212335, Eastern Kingdoms with only Lodestar loaded):
+
+1. **Flat, not painted.** The game's icons next to it (the instance rings from the `Dungeon` and `Raid` atlases, the city houses, the quest `?`) are shaded: lighter on top, darker below, a slight bevel. The threat pin is one flat color with a flat skull cut out.
+2. **Too loud.** The fit colors come straight from `GetQuestDifficultyColor`: pure, saturated red and yellow. The game's own gold is warmer and duller, so it belongs to the parchment; the pins sit on it.
+3. **Too big and too clean.** The pin is larger than every native icon near it, and its outline is a perfect ring; the game's edges look worn and a little soft. A safe yellow pin is as loud as a red one, so the eye goes to the pins first.
+
+On those maps the threat pins are the only art Lodestar draws itself (instance markers use Blizzard atlases, `Pins.lua:25`; the houses are the game's), which is why they stand out.
+
+## Approaches (decided 2026-12-03)
+
+- **A. Measure everything, then write the skill, then redraw.** The handoff's plan: a probe addon for its eight areas (pin inventory, atlas sizes, hover/dimmed states, map panel anatomy, fonts, scale, background captures, faction crests), a full style bible, the skill rebuilt on it, then the pin. Rejected: weeks before a better pin is visible, and most of the data serves things not being changed now (panels, fonts, quest states that only M7 needed; M7 is on hold).
+- **B. Small probe round, redraw the pin, write the skill from what worked.** **Chosen.** Probe only what the pin needs, draw three directions shown on real map crops, the user picks, the winner is checked in game, then the skill is written from the pass: the measurements, the rules that made the difference, the checks that caught problems. The style bible starts with map pins only and grows with each later art job.
+- **C. Write the skill now from general art knowledge and screenshots.** Dropped: that is how the current draft was made, and it already holds four errors (it took Lodestar's own skulls for Blizzard's dungeon pins, its alpha rule forbids the soft shadow approved in step 5.5, its level colors leave out green and orange, its probe numbers clash with ours).
+
+## Goals
+
+1. Next to the instance rings, the city houses and the quest `?`, on both map sizes, the threat pin looks like it belongs to the same map. Judged by the user in game (P66), after choosing among three directions shown on crops of real screenshots.
+2. The five fit colors (grey, green, yellow, orange, red) are still told apart at a glance at both sizes, on every background they land on (parchment, green, orange and red zones, coast and sea).
+3. A `lodestar-art` skill exists afterwards, written from this pass, replacing the draft; its rules and checks are ones this pass actually used.
+
+## Non-goals
+
+- **Other art.** Instance markers, the Tooltip, the settings panel, crests: later passes, each growing the style bible.
+- **The handoff's full probe inventory.** Panel anatomy, fonts, hover and dimmed states, faction crests and background capture tooling wait until a pass needs them.
+- **Pin behavior.** Which zones get a pin, positions (`labelX, labelY`), the fit-level rule, recolor on level-up, mouse-free: unchanged.
+- **The placement pass** (skulls touching markers, a known candidate). If the pin gets smaller, some overlaps go away; the placement pass runs after this one, on the new size.
+
+## Anti-goals
+
+- A pin that is louder or busier than today, or that hides the painted map under it.
+- Copying Blizzard art pixel for pixel or shipping extracted game files. Originals only (CurseForge rule, design doc "Open questions"); measuring Blizzard's sizes, palette and shading is fine.
+- Losing the warning: a red pin must still stop the eye on the small map.
+
+## Constraints
+
+- **What stays** (confirmed 2026-12-03): the color means the fit level; the skull is the symbol unless a direction shows a better one; two sizes (small map, maximized map); no tab; mouse-free.
+- **What may change:** shading, saturation and palette, outline, size, the disc itself, and how loud a safe zone is compared with a dangerous one.
+- **The disc, its dark plate and its soft shadow are all open** (they are part of "the disc itself"). A direction may drop them, for example a shaded skull straight on the parchment. What the draft skill got wrong is a blanket rule against soft alpha, not the shadow as such.
+- **Scale target** *(Claude's call)*. Lodestar is released, so players run other UI scales and resolutions, and the pin grows up to 20% when the map is zoomed in (`SetScalingLimits(1, 1.0, 1.2)` in `Pins.lua`). The art is drawn and judged at the user's setup at minimum zoom (the P65 numbers), but must survive resampling: supersampled sources as today, no detail that exists only as a single pixel. P66 also looks at the pins fully zoomed in.
+- **Quiet safe zones: one direction of three** (decided 2026-12-03). Two directions keep one shape and size for all five fit colors, changing only color and strength. The third may make grey and green pins quieter in form too (smaller or fainter), so only orange and red stop the eye; the user judges it by eye next to the uniform ones. If it is picked, size or alpha per fit level goes into `Pins.lua` as a small user task [T2], and goal 2 is read as "still found when looked for" for grey and green.
+- **Tinting.** Today every pin texture is white with the shape in alpha and tinted with `SetVertexColor` (`Pins.lua:11-14`; P46). Vertex color multiplies, so shading can be baked into a grey texture and still serve all five colors from one file. Preferred over pre-colored files per color and size; the builder may break this if a direction needs it, and says why.
+- **Colors.** The pin's color comes from the client's `GetQuestDifficultyColor` ("Client first" in the design doc). Muting it means either a darker or shaded texture under the same tint, or Lodestar's own five-color palette. The second changes the design doc's "Difficulty colors"; it is allowed only if the user picks a direction that needs it, and then the doc is updated.
+- **Evidence rule.** Every API in P65 is checked before its result is used (`notes/beta-probes.md`). Confirmed already: `C_Texture.GetAtlasInfo` (width, height, file, tex coords; P41, P61), `SetAtlas` (P41), addon textures with alpha (P46).
+- **Code split, as in earlier steps.** Claude: the art script, the textures in `Media/`, `Pins.xml`, the preview and compositing tooling, notes [T4]. The user: any change in `Pins.lua` (tint values, sizes in `OnAcquired`), from a short spec with hints [T2]. Separate commits.
+- **Tooling.** The art script `scripts/make_marker_art.py` uses only the standard library and writes TGA. Compositing onto PNG screenshots needs Pillow (Claude's call: installed with `pip install --user pillow`, used only by local tooling, never by the addon). Working files stay in the git-ignored `art/`; `Media/` holds only files the game loads.
+
+## How the pass runs
+
+1. **P65, measurements** (in game, the user, a few minutes; checklist below). Gives the native icons' real sizes and the on-screen scale, so directions are drawn for true screen pixels.
+2. **Three directions.** Claude extends the art script (or adds a sibling) and draws three directions that differ on the axes above, not three tints of one idea. Each is composited at true on-screen size onto crops of the user's screenshots, next to the rings, houses and `?` already in them, at both map sizes and in all five colors. Shown as one page (an artifact, as the 2026-11-07 and 2026-11-09 mockups were). The user picks one or asks for a mix; Claude names each direction's weakest point.
+3. **Refine** the chosen direction on the same page until the user approves it.
+4. **Build.** Textures into `Media/`, `Pins.xml` if the layers change, the user's `Pins.lua` changes if any; `scripts/check.ps1` and `scripts/check-package.ps1` pass.
+5. **P66, in game** (checklist written once the direction is chosen): both map sizes, all five colors reachable on one character (or with `/ls reveal` and levels shown by neighbors), the backgrounds in goal 2, next to rings and houses, `/reload` and level-up recolor, no errors.
+6. **The skill.** Claude rewrites `lodestar-art` from this pass: the measured values (marked measured or estimated), the rules that decided the pick, the checks that ran (alpha rules matching what was approved, palette, readability on light and dark crops), and the in-context page as the standard way to show options. Where it lives (this repo's `.claude/skills/`, the user's plugin marketplace repo, or the claude.ai upload the draft came from) is asked then; the draft files in `notes/` are retired.
+7. **Docs.** Design doc ("Difficulty colors" if the palette changed, ThreatOverlay look), CLAUDE.md status, this spec Done.
+
+## P65: measurements (before any art)
+
+What is needed, each API checked first (`/dump <api> ~= nil`) where not already in `notes/beta-probes.md`:
+
+1. **Native icon sizes:** `C_Texture.GetAtlasInfo` for `Dungeon` and `Raid` (width, height). The atlas names of the city house and the quest `?` are not known yet: found by hovering them with `/fstack` (the user did the same for the faction atlases in P61), then measured the same way.
+2. **On-screen size:** the effective scale of a Lodestar threat pin and of a native pin next to it, on the small and the maximized map (`GetEffectiveScale` and `GetSize` on the pin frames), so the art is drawn one texture pixel per screen pixel.
+3. **Screen and UI scale:** `GetPhysicalScreenSize`, `UIParent:GetEffectiveScale()`, and the `uiScale` / `useUiScale` CVars, so the screenshots can be cropped at true size.
+4. **Fresh screenshots** for the crops, Lodestar alone, both map sizes: one continent with parchment, green and red/orange zones and a coast (Eastern Kingdoms as in 230335), with at least one ring, one house and one `?` near a pin.
+
+The exact commands (each alone in a code block, at most 255 characters) are written into this section when Claude prepares the run, before the user goes in game. Whether a native pin frame can be reached from a `/run` line (for item 2) is itself part of the probe; the fallback is measuring both pins on a screenshot taken at a known UI scale.
+
+## Open questions
+
+- [ ] Where the finished skill lives (step 6). Asked after the pin is approved.
