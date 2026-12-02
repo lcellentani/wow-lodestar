@@ -392,6 +392,22 @@ function Logic.FactionIcon(faction)
   return FACTION_ICONS[faction]
 end
 
+local function atlasMarkup(atlas, width, height, offsetX)
+  return "|A:" .. atlas .. ":" .. height .. ":" .. width .. ":" .. offsetX .. ":0|a"
+end
+
+function Logic.FactionIconMarkup(faction, width, height, offsetX, divider)
+  local atlas = Logic.FactionIcon(faction)
+  if atlas ~= nil then
+    return atlasMarkup(atlas, width, height, offsetX)
+  elseif faction == "Contested" then
+    local alliance = atlasMarkup(Logic.FactionIcon("Alliance"), width, height, offsetX)
+    local horde = atlasMarkup(Logic.FactionIcon("Horde"), width, height, offsetX)
+    return alliance .. divider .. horde
+  end
+  return nil
+end
+
 function Logic.FormatLevelsLine(min, max, codeFor)
   if min == nil then
     return "No level data"

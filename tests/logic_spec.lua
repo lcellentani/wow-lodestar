@@ -1222,6 +1222,41 @@ describe("FactionIcon", function()
   end)
 end)
 
+describe("FactionIconMarkup", function()
+  it("builds the Alliance atlas markup, height before width", function()
+    local result = Logic.FactionIconMarkup("Alliance", 18, 20, 5, "<d>")
+    assert(result == "|A:UI-HUD-UnitFrame-SmallCircle-Alliance:20:18:5:0|a", "got " .. tostring(result))
+  end)
+
+  it("builds the Horde atlas markup", function()
+    local result = Logic.FactionIconMarkup("Horde", 18, 20, 2, "<d>")
+    assert(result == "|A:UI-HUD-UnitFrame-SmallCircle-Horde:20:18:2:0|a", "got " .. tostring(result))
+  end)
+
+  it("joins both icons around the divider for Contested", function()
+    local result = Logic.FactionIconMarkup("Contested", 18, 20, 3, "<d>")
+    local alliance = "|A:UI-HUD-UnitFrame-SmallCircle-Alliance:20:18:3:0|a"
+    local horde = "|A:UI-HUD-UnitFrame-SmallCircle-Horde:20:18:3:0|a"
+    local expected = alliance .. "<d>" .. horde
+    assert(result == expected, "got " .. tostring(result))
+  end)
+
+  it("returns nil for an empty faction", function()
+    local result = Logic.FactionIconMarkup("", 18, 20, 5, "<d>")
+    assert(result == nil, "got " .. tostring(result))
+  end)
+
+  it("returns nil for an unknown faction", function()
+    local result = Logic.FactionIconMarkup("Scourge", 18, 20, 5, "<d>")
+    assert(result == nil, "got " .. tostring(result))
+  end)
+
+  it("returns nil for a nil faction", function()
+    local result = Logic.FactionIconMarkup(nil, 18, 20, 5, "<d>")
+    assert(result == nil, "got " .. tostring(result))
+  end)
+end)
+
 describe("FormatLevelsLine", function()
   local function fakeCode(level)
     return "<" .. level .. ">"
