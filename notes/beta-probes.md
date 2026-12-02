@@ -1942,6 +1942,6 @@ Asked 2026-12-02 to read a zone's faction in game instead of guessing it, starti
 
 - `/dump GetZonePVPInfo()`: `attempt to call a nil value`. The global does not exist on Forever (Mainline UI).
 - `/dump C_PvP ~= nil, C_PvP and C_PvP.GetZonePVPInfo ~= nil`: `true, true`.
-- `/dump C_PvP.GetZonePVPInfo()` in Riverglades: empty result. In Redridge Mountains, contested in `Data/Zones.lua` (group finder P33): also empty.
+- `/dump C_PvP.GetZonePVPInfo()` in Burning Steppes (first reported as Riverglades; the map showed Burning Steppes at 78.3, 77.5, screenshot 225720) and in Redridge Mountains, both contested in `Data/Zones.lua` (group finder P33): empty result both times. Riverglades itself not reached yet.
 - So the function exists but returns nothing, even in a zone that should be contested; likely Retail behaviour outside War Mode. It cannot fill `faction`, so `faction` stays hand-set data. Not added to `.luacheckrc`.
-- The zone banner on entering Riverglades shows only the name, with no faction line.
+- The zone banner on entering a zone shows only the name, with no faction line.
