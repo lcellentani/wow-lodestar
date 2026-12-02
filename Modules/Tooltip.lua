@@ -23,6 +23,11 @@ local DIVIDER = "|TInterface\\AddOns\\Lodestar\\Media\\probe-white:14:1:" .. (1 
 -- Narrowest tooltip, so short ones (Deadwind Pass, Contested) don't look cramped.
 -- SetMinimumWidth works on our tooltip (P61 check 7); the value is tuned in game.
 local MIN_WIDTH = 160
+-- Background opacity. The template's center is the atlas Tooltip-NineSlice-Center, translucent
+-- in the image itself (alpha 1 on both the texture and its tint), so the map showed through.
+-- A white color texture in its place keeps the NineSlice tint (0.09, 0.09, 0.18) and takes
+-- this alpha (P62, 2026-12-02; 0.95 chosen in game, 0.9 also fine).
+local BG_ALPHA = 0.95
 local GREY = 0.5
 
 -- Created once, here; the tick only fills and shows them (P17, P61 check 6).
@@ -145,6 +150,8 @@ local function Build(mapID)
   end
 
   tooltip:Show()
+  -- After Show: a rebuild puts the template's translucent center back (P62).
+  tooltip.NineSlice.Center:SetColorTexture(1, 1, 1, BG_ALPHA)
   shownID = mapID
   shownReveal = ns.reveal
 end
