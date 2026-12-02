@@ -73,7 +73,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P59 | instance marker APIs | [x] | 2026-11-15 | live; all present, motion-only mouse works in combat; no fog of war in Stormwind |
 | P60 | instance markers | [~] | 2026-11-22 | live; 1-8 pass after two fixes; 9 and the city rule's negative case pending |
 | P61 | zone Tooltip APIs | [x] | 2026-11-29, 2026-12-02 | live; all pass; cities have small hover areas; faction icons are the portrait atlases `UI-HUD-UnitFrame-SmallCircle-*`; checks 6 (`ClearLines`, separator layout), 7 (icon size, two icons, minimum width) and 8 (Contested divider, icon offsets) added and passed 2026-12-02 |
-| P62 | skull pins and zone Tooltip | [~] | 2026-12-01, 2026-12-02 | live; 1-4 pass; 5-10 pending |
+| P62 | skull pins and zone Tooltip | [~] | 2026-12-01, 2026-12-02 | live; 1-5 pass; 6-10 pending |
 
 ## Confirmed APIs
 
@@ -1909,7 +1909,8 @@ Checklist in `notes/spec-5.7-skull-pins-tooltip.md`.
 - 2 passes (2026-12-02, live): the Tooltip shows over a zone and over its skull, follows the cursor, shows over the player's own zone, and changes when the cursor moves from one zone to the next. It hides over the quest log, the title bar, the continent drop-down and the open sea, and comes back over a zone; it closes with the map and does not come back on reopening until the cursor is over a zone.
 - 3 passes (2026-12-02, live, small Eastern Kingdoms map; screenshots 184632, 184642): over the Westfall skull, `LodestarTooltip` shows `Westfall` with the Alliance icon, `Levels 8-24`, `Alliance` in blue, the separator and `The Deadmines 17-26 Dungeon`. Over the Deadmines marker only the marker's `GameTooltip` shows (`Westfall`, `The Deadmines 17-26 Dungeon`), never both. For check 10: the Deadmines marker sits half under the Westfall skull, and the separator looks centered in its gap.
 - 4 passes (2026-12-02, live; P14/P15 repeat for M5, `taintLog 1` then `/reload`): in a fight, small map open with hovers over a zone, a skull and a marker and an ability cast with the map open; the same on the maximized map; then the map closed, the fight ended, the map opened and closed once more, `taintLog 0`, `/reload`. No error popup and no "Interface action failed" message; no `Logs/taint.log` was written (there was none before the run). The log was turned off before the last `/reload`, and no ability was cast after closing the map, so a short rerun followed (`taintLog 1`, `/reload`, a fight with the map opened, hovered and closed, an ability cast after closing while still in combat, `/reload`, `taintLog 0`): no error, no blocked action, and still no `taint.log`.
-- 5-10 pending.
+- 5 passes (2026-12-02, live, reveal on, maximized map; screenshots 191711, 191719): with the tabs gone, the entrances P60 check 6 found covered are readable on both continents (the user's look: everything correct). For check 10, markers still touching a skull's edge: the Ahn'Qiraj raid marker at the lower left of the Silithus skull, a dungeon marker at the edge of the Swamp of Sorrows skull, the Deadmines beside the Westfall skull, and possibly one at the left edge of the Desolace skull; markers draw under the skulls. Moonglade's Tooltip in the same screenshot shows the Contested icons with the divider.
+- 6-10 pending.
 
 ### P63: the release pipeline (release step)
 
