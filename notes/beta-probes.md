@@ -73,6 +73,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P59 | instance marker APIs | [x] | 2026-11-15 | live; all present, motion-only mouse works in combat; no fog of war in Stormwind |
 | P60 | instance markers | [~] | 2026-11-22 | live; 1-8 pass after two fixes; 9 and the city rule's negative case pending |
 | P61 | zone Tooltip APIs | [x] | 2026-11-29, 2026-12-02 | live; all pass; cities have small hover areas; faction icons are the portrait atlases `UI-HUD-UnitFrame-SmallCircle-*`; checks 6 (`ClearLines`, separator layout), 7 (icon size, two icons, minimum width) and 8 (Contested divider, icon offsets) added and passed 2026-12-02 |
+| P62 | skull pins and zone Tooltip | [~] | 2026-12-01, 2026-12-02 | live; 1 passes; 2-10 pending |
 
 ## Confirmed APIs
 
@@ -1899,6 +1900,13 @@ Commands in `notes/spec-5.7-skull-pins-tooltip.md`.
   - Spaces around the divider left the icons too far from it; with none, the icons' own transparent margins give a small gap. The Horde emblem has more empty margin on its left than the Alliance banner on its right, so the divider draws 1 px right of its box to sit centered.
   - Atlas markup takes offsets too, `|A:<atlas>:<height>:<width>:<offsetX>:<offsetY>|a`; they move the drawn icon without moving its box. The emblems' empty margins added to the tooltip's right padding; shifting every piece of the block right by the same amount keeps its gaps and closes that. 3 px was close; the user asked for 2 more, so the module uses 5 (icons 5, divider 1 + 5).
   - Inline icons scale with the font of their line: the same `20:18` atlas draws larger on the tooltip's first line (title font) than on the second. The real icons are on the name line, so the probes from round 4 draw there.
+
+### P62: skull-only threat pins and the zone Tooltip (M5 step 5.7)
+
+Checklist in `notes/spec-5.7-skull-pins-tooltip.md`.
+
+- 1 passes (live, other addons off; screenshots 2026-12-01 234958 and 235005, 2026-12-02 184054): Kalimdor and Eastern Kingdoms maximized, Eastern Kingdoms small. Each pin is a colored skull on a dark disc with a thin edge, no tab and no number, in the fit colors (red, yellow, grey). On the small map only the neighbors of the player's zone have one; on the maximized maps every zone. Positions as before. Some points could sit better; the user leaves a placement pass for a separate task after this step, outside the plan.
+- 2-10 pending.
 
 ### P63: the release pipeline (release step)
 
