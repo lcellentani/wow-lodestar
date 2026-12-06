@@ -563,6 +563,7 @@ Line used from 2026-10-19 (prints map ID, name, type and position in one go):
 | City of Dalaran | 1416 Alterac Mountains (type 3) | 0.089 | 0.577 | 2026-10-19, beta, at the dungeon's meeting stone, read with `/ls probe here` (P34; screenshot 190032), so three decimals only. Confirms the zone assumed when seeding: Alterac Mountains, not Hillsbrad Foothills. The user reached it by travelling from Southshore, since the portal was gone |
 | Ruins of Lordaeron | 1458 Undercity (type 3) | 0.70740 | 0.17820 | 2026-10-19, beta, Horde character standing in front of the dungeon's meeting stone (screenshot 015445; first reported as the portal, corrected by the user). The entrance is in Undercity, not in Tirisfal Glades as the guides said |
 | The Deadmines (vanilla) | 1436 Westfall (type 3) | 0.416 | 0.723 | 2026-10-21, beta, at the dungeon's meeting stone, read with `/ls probe here` (screenshot 003829). The seeded value (Warcraft Wiki, 0.424, 0.726) was close, within 0.008 and 0.003 |
+| Wailing Caverns (vanilla) | 1413 The Barrens (type 3) | 0.469 | 0.357 | 2026-12-06, beta, at the dungeon's meeting stone, read with `/ls probe here` (log 22:48:41). The seeded approximate value (0.460, 0.365) was close, within 0.009 and 0.008 |
 
 - City of Dalaran: the user's portal to Dalaran was no longer available on 2026-10-19 (probably disabled); the meeting stone was reached over land the same evening (row above).
 - From 2026-10-19 on, readings use `/ls probe here` (P34) instead of the `/run` line: same values, rounded to three decimals, and saved in the log.
