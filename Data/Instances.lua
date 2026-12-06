@@ -32,7 +32,7 @@ ns.Instances = {
 
   -- Kalimdor, vanilla
   { name = "Ragefire Chasm", map = 1454, x = 0.512, y = 0.490, min = 13, max = 18, kind = "dungeon" },  -- Orgrimmar; levels P33 (Horde character), its meeting stone 2026-10-19 (P12)
-  { name = "Wailing Caverns", map = 1413, x = 0.460, y = 0.365, min = 15, max = 24, kind = "dungeon" },  -- The Barrens; levels P33, entrance approximate
+  { name = "Wailing Caverns", map = 1413, x = 0.469, y = 0.357, min = 15, max = 24, kind = "dungeon" },  -- The Barrens; levels P33, entrance approximate
   { name = "Blackfathom Deeps", map = 1440, x = 0.145, y = 0.142, min = 24, max = 32, kind = "dungeon" },  -- Ashenvale; levels P33, entrance approximate
   { name = "Razorfen Kraul", map = 1413, x = 0.425, y = 0.895, min = 29, max = 38, kind = "dungeon" },  -- The Barrens; levels P33, entrance approximate
   { name = "Razorfen Downs", map = 1413, x = 0.480, y = 0.920, min = 37, max = 46, kind = "dungeon" },  -- The Barrens (south edge); levels P33, entrance approximate (least sure)
