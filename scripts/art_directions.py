@@ -17,9 +17,10 @@ Round 7: T1 with wider tooth gaps and a rounder dome.
 Round 8: closer to the skull raid marker's style (P67).
 Round 9: a bone-white skull with the fit color around it; trapezoid jaws.
 Round 10: round 8's skull with a flared jaw, white with the color around it.
-Round 11 (default): stained bone with a 1 px dark, not black, outline; a subtler flare.
+Round 11: stained bone with a 1 px dark, not black, outline; a subtler flare.
+Round 12 (default): G4 with painted depth (orbits, cheeks), and large close-ups.
 
-Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1..11]
+Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1..12]
 """
 import json
 import math
@@ -496,15 +497,17 @@ BONE_LIGHT = (0.92, 0.91, 0.87)      # the marker's bone (P67)
 BONE_SHADOW = (0.66, 0.6, 0.47)      # its cream shadow, deepened for 24 px
 
 
-def planes(body_fn, s):
+def planes(body_fn, s, zoom=1):
     """Painted planes: light from the top left on a soft height field, darker near every
-    edge and hole, a little darker toward the jaw. An 'L' image of s x s."""
-    k = 4
+    edge and hole, a little darker toward the jaw. An 'L' image of s x s. Radii are in true
+    screen pixels times zoom, so a close-up keeps the look of the true-size pin."""
+    k = 4 if zoom == 1 else 1
     big = down(mask(body_fn, s * k, ss=2), s * k)
-    h = big.filter(ImageFilter.GaussianBlur(1.1 * k))
-    lit = ImageChops.subtract(h, ImageChops.offset(h, round(0.9 * k), round(0.9 * k)), 1.0, 128)
+    h = big.filter(ImageFilter.GaussianBlur(1.1 * k * zoom))
+    o = round(0.9 * k * zoom)
+    lit = ImageChops.subtract(h, ImageChops.offset(h, o, o), 1.0, 128)
     lit = lit.point(lambda a: round(255 * min(1, max(0, 0.78 + (a - 128) / 255 * 2.2))))
-    occ = big.filter(ImageFilter.GaussianBlur(1.4 * k)).point(lambda a: round(255 * (0.5 + 0.5 * a / 255)))
+    occ = big.filter(ImageFilter.GaussianBlur(1.4 * k * zoom)).point(lambda a: round(255 * (0.5 + 0.5 * a / 255)))
     out = ImageChops.multiply(lit, occ)
     out = ImageChops.multiply(out, vgrad(out.size[0], 1.0, 0.82))
     return down(out, s)
@@ -672,6 +675,119 @@ def white_style(mode, shape):
     return draw
 
 
+# Round 12 (2026-12-08): G4 picked (bone stained 60%, 1 px warm ink outline, subtle flare).
+# The user asks for the raid marker's depth: a shadow under the brow ridge and around the
+# orbits, shadowed planes under the cheekbones and beside the nose, light on the cheekbone
+# ridges and the brow. Painted as bands in unit coordinates over the soft planes.
+
+BONE_DEEP = (0.5, 0.42, 0.29)        # the marker's tan, for the deepest bands
+
+
+def smooth(a, b, x):
+    t = min(1, max(0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def depth_bands(u, v):
+    """(dark, bright) from 0 to 1 at a point of the r_flare skull."""
+    au = abs(u)
+    e = ellipse(au, v, 0.42, 0.0, 0.31, 0.24)              # eye socket, negative inside
+    brow = -0.02 - 0.3 * (au - 0.12)
+    dark = 0.0
+    if e <= 0 and v < brow:                                 # the brow overhang over the socket
+        dark = 1.0
+    elif 0 < e < 0.16:                                      # orbit rim, heavier above
+        dark = (1 - e / 0.16) * (1.0 if v < 0.02 else 0.6)
+    # Under the cheekbones: the plane that turns down and in toward the jaw.
+    if au > 0.42:
+        dark = max(dark, smooth(0.2, 0.34, v) * (1 - smooth(0.5, 0.62, v)) * smooth(0.42, 0.62, au))
+    # Beside the nose.
+    if 0.22 <= v <= 0.52:
+        side = au - (0.15 * (v - 0.26) / 0.22 + 0.01)
+        if 0 < side < 0.12:
+            dark = max(dark, 0.7 * (1 - side / 0.12))
+    bright = 0.0
+    if 0.06 <= v <= 0.22 and au > 0.55:                     # cheekbone ridges
+        bright = smooth(0.06, 0.12, v) * (1 - smooth(0.16, 0.22, v)) * smooth(0.55, 0.7, au)
+    if 0.16 <= e <= 0.3 and v < -0.1:                       # the brow ridge, lit above the shadow
+        bright = max(bright, 0.7 * (1 - abs(e - 0.23) / 0.07))
+    spot = math.hypot((u + 0.3) / 0.5, (v + 0.62) / 0.3)     # top left of the dome
+    if spot < 1:
+        bright = max(bright, 0.6 * (1 - spot))
+    return dark, bright
+
+
+def depth_style(strength, zoom=1):
+    parts = SHAPES["rf1"]
+    body_fn, solid_fn = body_of(parts), solid_of(parts)
+    ss = SS if zoom == 1 else 2
+
+    def draw(fit, big):
+        s = (17 if big else 15) * UI * zoom
+        pad = 6 * zoom
+        n = s + 2 * pad
+        box = round(n + 16 * zoom)
+        p = Pin(box)
+        key = ("h", s, ss)
+        body_big = cached(key + ("body",), lambda: mask(placed(body_fn, pad, pad, s, s, n), n, ss=ss))
+        solid_big = cached(key + ("solid",), lambda: mask(placed(solid_fn, pad, pad, s, s, n), n, ss=ss))
+        body, solid = down(body_big, n), down(solid_big, n)
+        line = cached(key + ("line",), lambda: down(
+            solid_big.filter(ImageFilter.MaxFilter(2 * round(zoom * ss) + 1)), n))
+        base = cached(key + ("planes",), lambda: planes(placed(body_fn, pad, pad, s, s, n), n, zoom))
+
+        def bands():
+            w = round(n)
+            dk, br = Image.new("L", (w, w)), Image.new("L", (w, w))
+            pd, pb = dk.load(), br.load()
+            for j in range(w):
+                for i in range(w):
+                    u, v = ((i + 0.5 - pad) / s - 0.5) * 2, ((j + 0.5 - pad) / s - 0.5) * 2
+                    if -1.1 < u < 1.1 and -1.1 < v < 1.1:
+                        a, b = depth_bands(u, v)
+                        pd[i, j], pb[i, j] = round(255 * a), round(255 * b)
+            r = 0.035 * s                                   # soft, painted edges
+            return dk.filter(ImageFilter.GaussianBlur(r)), br.filter(ImageFilter.GaussianBlur(r))
+        dk, br = cached(key + ("bands",), bands)
+        dk = dk.resize(base.size)
+        br = br.resize(base.size)
+        # shade = base * (1 - strength * dark) + 0.5 * strength * bright, per pixel
+        bp, dp, hp = base.load(), dk.load(), br.load()
+        out = Image.new("L", base.size)
+        op = out.load()
+        for j in range(base.size[1]):
+            for i in range(base.size[0]):
+                val = bp[i, j] * (1 - strength * dp[i, j] / 255) + 255 * 0.5 * strength * hp[i, j] / 255
+                op[i, j] = max(0, min(255, round(val)))
+        k = 0.6
+        light = mix(BONE_LIGHT, CLIENT[fit], k)
+        # G4's ramp (strength 0) keeps light and dark close; the depth needs the marker's
+        # wider value range: the dark end goes down to 45% of the light, warmed toward tan.
+        deep = mix(tuple(c * 0.45 for c in light), BONE_DEEP, 0.3)
+        dark = mix(mix(BONE_SHADOW, CLIENT[fit], k), deep, strength)
+        p.layer(shadow(line, box, 2.0 * zoom, 0.6), (0, 0, 0), dy=1.5 * zoom)
+        p.layer(line, INK)
+        p.layer(solid, (0.05, 0.04, 0.03))
+        p.im.alpha_composite(paint(body, tone(out, dark, light), box))
+        return p.im
+    return draw
+
+
+def closeups(out, styles, zoom=6):
+    """Each style drawn large (zoom x true size) in the five fit colors, one row per style."""
+    rows = []
+    for name, strength in styles:
+        draw = depth_style(strength, zoom) if strength is not None else None
+        tiles = [draw(fit, False) for fit in FIT_ORDER] if draw else []
+        rows.append(tiles)
+    cell = max(t.size[0] for r in rows for t in r)
+    sheet = Image.new("RGB", (cell * len(FIT_ORDER), cell * len(rows)), (204, 168, 102))
+    for r, tiles in enumerate(rows):
+        for c, t in enumerate(tiles):
+            sheet.paste(t, (c * cell + (cell - t.size[0]) // 2, r * cell + (cell - t.size[1]) // 2), t)
+    sheet.save(out)
+
+
 def solid_of(parts):
     return lambda x, y: parts(x, y)[0]
 
@@ -752,6 +868,9 @@ def shape_sheet(out, names):
 
 ROUNDS = {
     "1": {"a-coin": coin, "b-ink": ink, "c-plate": plate},
+    "12": {"g4-ink-60": white_style("line-ink60", "rf1"),
+           "h1-depth": depth_style(0.5),
+           "h2-depth": depth_style(0.8)},
     "11": {"f4-stained": white_style("stained", "rf"),
            "g1-ink": white_style("line-ink", "rf1"),
            "g2-violet": white_style("line-violet", "rf1"),
@@ -841,10 +960,10 @@ def strips(src, draw, out):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
-    if len(args) != 2 or opts.get("round", "11") not in ROUNDS:
+    if len(args) != 2 or opts.get("round", "12") not in ROUNDS:
         sys.exit(__doc__)
     shots, outdir = args
-    directions = ROUNDS[opts.get("round", "11")]
+    directions = ROUNDS[opts.get("round", "12")]
     os.makedirs(outdir, exist_ok=True)
     pins = {}
     for name, crop in FIND.items():
@@ -861,6 +980,8 @@ def main():
     for d, draw in {"today": today, **directions}.items():
         strips(clean["p65-08-small"], draw, f"{outdir}/{d}-strip")
     shape_sheet(f"{outdir}/shapes.png", opts.get("shapes", "r,rf1,rf").split(","))
+    if opts.get("round", "12") == "12":
+        closeups(f"{outdir}/closeups.png", [("g4", 0.0), ("h1", 0.5), ("h2", 0.8)])
     print("wrote", outdir)
 
 
