@@ -11,9 +11,10 @@ Needs Pillow (local tooling only). Writes PNGs into <outdir>.
 Round 1: the three first directions (A coin, B ink skull, C quiet plate). Round 2: four
 refinements of C after the user picked it. Round 3 (default): C1 on a dark blue plate, a rounded
 square, and the inverse (color in the plate). Round 4 (default): the skull alone (outline,
-halo, painted), D1 as the reference. Round 5 (default): E3 with three new skull shapes.
+halo, painted), D1 as the reference. Round 5: E3 with three new skull shapes.
+Round 6 (default): S2's head on today's square jaw.
 
-Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2|3|4|5]
+Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2|3|4|5|6]
 """
 import json
 import math
@@ -417,6 +418,29 @@ def s3_grim(x, y):
     return True, hole
 
 
+# Round 6 (2026-12-07): the user keeps S2's silhouette and eyes but finds its nose and mouth
+# too busy at 24 px, and S1 / S3 read as drops or bulbs (they taper). Today's square jaw with
+# three clean tooth gaps gives the icon its character: S2's head on today's mouth.
+
+def t_shape(nose_on, wide):
+    cheek, jaw_half = (0.74, 0.56) if wide else (0.68, 0.5)
+
+    def parts(x, y):
+        u, v = (x - 0.5) * 2, (y - 0.5) * 2
+        head = smin(ellipse(u, v, 0, -0.22, 0.84, 0.74), rbox(u, v, 0, 0.2, cheek, 0.26, 0.2), 0.2)
+        head = max(head, -ellipse(abs(u), v, 0.98 + (cheek - 0.68), 0.08, 0.24, 0.2))
+        jaw = rbox(u, v, 0, 0.66, jaw_half, 0.24, 0.08)            # square, as today's
+        d = smin(head, jaw, 0.1)
+        if d > 0:
+            return False, False
+        au = abs(u)
+        brow = -0.2 + 0.2 * (1 - au / 0.62)
+        eyes = ellipse(au, v, 0.35, 0.05, 0.26, 0.25) <= 0 and v >= brow
+        teeth = gaps(u, v, (-0.19, 0, 0.19), 0.6, 0.9, 0.055)
+        return True, eyes or teeth or (nose_on and nose(u, v, 0.24, 0.4, 0.08))
+    return parts
+
+
 def solid_of(parts):
     return lambda x, y: parts(x, y)[0]
 
@@ -428,7 +452,8 @@ def body_of(parts):
     return f
 
 
-SHAPES = {"today": skull_parts, "s1": s1_soft, "s2": s2_classic, "s3": s3_grim}
+SHAPES = {"today": skull_parts, "s1": s1_soft, "s2": s2_classic, "s3": s3_grim,
+          "t1": t_shape(False, False), "t2": t_shape(True, False), "t3": t_shape(False, True)}
 
 
 def skull_only(style, shape="today"):
@@ -470,9 +495,8 @@ def skull_only(style, shape="today"):
     return draw
 
 
-def shape_sheet(out):
-    """Each shape large (flat, 192 px) and as E3 at true size in all five colors."""
-    names = list(SHAPES)
+def shape_sheet(out, names):
+    """Each shape large and flat, 192 px."""
     big = 192
     sheet = Image.new("RGB", (len(names) * (big + 24), big + 24), (239, 229, 207))
     for i, n in enumerate(names):
@@ -488,6 +512,11 @@ def shape_sheet(out):
 
 ROUNDS = {
     "1": {"a-coin": coin, "b-ink": ink, "c-plate": plate},
+    "6": {"e3-painted": skull_only("painted"),
+          "s2-classic": skull_only("painted", "s2"),
+          "t1-jaw": skull_only("painted", "t1"),
+          "t2-jaw-nose": skull_only("painted", "t2"),
+          "t3-jaw-wide": skull_only("painted", "t3")},
     "5": {"e3-painted": skull_only("painted"),
           "s1-soft": skull_only("painted", "s1"),
           "s2-classic": skull_only("painted", "s2"),
@@ -549,10 +578,10 @@ def strips(src, draw, out):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
-    if len(args) != 2 or opts.get("round", "5") not in ROUNDS:
+    if len(args) != 2 or opts.get("round", "6") not in ROUNDS:
         sys.exit(__doc__)
     shots, outdir = args
-    directions = ROUNDS[opts.get("round", "5")]
+    directions = ROUNDS[opts.get("round", "6")]
     os.makedirs(outdir, exist_ok=True)
     pins = {}
     for name, crop in FIND.items():
@@ -568,7 +597,7 @@ def main():
             composite(clean[name], pins[name], draw, big).crop(box).save(f"{outdir}/{d}-{key}.png")
     for d, draw in {"today": today, **directions}.items():
         strips(clean["p65-08-small"], draw, f"{outdir}/{d}-strip")
-    shape_sheet(f"{outdir}/shapes.png")
+    shape_sheet(f"{outdir}/shapes.png", opts.get("shapes", "today,s2,t1,t2,t3").split(","))
     print("wrote", outdir)
 
 
