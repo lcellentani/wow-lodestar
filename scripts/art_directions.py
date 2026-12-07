@@ -8,10 +8,11 @@ zoom: 1 UI unit = 1.8 px (P65).
 
 Needs Pillow (local tooling only). Writes PNGs into <outdir>.
 
-Round 1: the three first directions (A coin, B ink skull, C quiet plate). Round 2 (default):
-four refinements of C after the user picked it.
+Round 1: the three first directions (A coin, B ink skull, C quiet plate). Round 2: four
+refinements of C after the user picked it. Round 3 (default): C1 on a dark blue plate, a rounded
+square, and the inverse (color in the plate).
 
-Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2]
+Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2|3]
 """
 import json
 import math
@@ -282,8 +283,71 @@ def today(fit, big):
     return p.im
 
 
+# Round 3 (2026-12-07): no translucency. C1's same-color rim and skull on a dark blue plate,
+# then the user's two ideas: a rounded square, and the color moved to the plate with a
+# neutral (navy) rim and skull. Shapes are drawn as insets of one outline, so every layer of
+# a pin shares one worn edge.
+
+BLUE = (0.09, 0.11, 0.21)        # the dark blue plate
+NAVY_RIM = (0.22, 0.27, 0.46)    # the inverse variant's rim, beveled darker
+NAVY_INK = (0.07, 0.08, 0.17)    # the inverse variant's skull
+SQUARE = 0.92                    # a rounded square this much the disc's size has the same area
+CORNER = 0.3                     # corner radius, of the square's side
+
+
+def outline(kind, d, inset, seed):
+    """Unit shape for a d px box: the pin outline, shrunk by inset px."""
+    def inside(x, y):
+        px, py = (x - 0.5) * d, (y - 0.5) * d
+        a = math.atan2(py, px)
+        wob = (0.018 * math.sin(3 * a + seed) + 0.012 * math.sin(7 * a + 2 * seed)) * d / 2
+        if kind == "disc":
+            dist = math.hypot(px, py) - d / 2 / 1.03
+        else:
+            h, rc = d * SQUARE / 2, d * SQUARE * CORNER
+            qx, qy = abs(px) - (h - rc), abs(py) - (h - rc)
+            dist = math.hypot(max(qx, 0), max(qy, 0)) + min(max(qx, qy), 0) - rc
+            wob *= 0.4   # straight sides show wobble as bumps: keep it faint
+        return dist - wob <= -inset
+    return inside
+
+
+def plate3(kind, inverse):
+    def draw(fit, big):
+        d = (22 if big else 18) * UI
+        k = 1.15 if big else 1.0
+        line, rim_w = 0.8 * k, 1.8 * k
+        box = round(d + 20)
+        p = Pin(box)
+        seed = 0.4
+
+        def shape(inset):
+            return cached(("p3", kind, d, inset), lambda: down(mask(outline(kind, d, inset, seed), d), d))
+        p.layer(shadow(shape(0), box, 2.6, 0.6), (0, 0, 0), dy=1.5)
+        p.layer(shape(0), INK)
+        if inverse:
+            p.layer(shape(line), NAVY_RIM, shade=bevel(64, 1.0, 0.5))
+            p.layer(shape(line + rim_w), CLIENT[fit], shade=vgrad(64, 1.0, 0.62))
+            s = d * 0.56
+            p.layer(cached(("p3-sk", s), lambda: down(mask(skull, s), s)), NAVY_INK, dy=0.3)
+        else:
+            p.layer(shape(line), CLIENT[fit], shade=bevel(64, 1.0, 0.55))
+            p.layer(shape(line + rim_w), (0.02, 0.015, 0.01))
+            p.layer(shape(2 * line + rim_w), BLUE, shade=vgrad(64, 0.75, 1.0))
+            s = d * 0.52
+            p.layer(cached(("p3-sk", s), lambda: down(mask(skull, s), s)), CLIENT[fit],
+                    shade=vgrad(64, 1.0, 0.7), dy=0.3)
+        return p.im
+    return draw
+
+
 ROUNDS = {
     "1": {"a-coin": coin, "b-ink": ink, "c-plate": plate},
+    "3": {"c1-thin": plate2("fit", PLATE, 1.0),
+          "d1-blue": plate3("disc", False),
+          "d2-blue-square": plate3("square", False),
+          "d3-inverse": plate3("disc", True),
+          "d4-inverse-square": plate3("square", True)},
     "2": {"c1-thin": plate2("fit", PLATE, 1.0),
           "c2-bone": plate2(BONE, PLATE, 1.0),
           "c3-bone-glass": plate2(BONE, PLATE, 0.75),
@@ -332,10 +396,10 @@ def strips(src, draw, out):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
-    if len(args) != 2 or opts.get("round", "2") not in ROUNDS:
+    if len(args) != 2 or opts.get("round", "3") not in ROUNDS:
         sys.exit(__doc__)
     shots, outdir = args
-    directions = ROUNDS[opts.get("round", "2")]
+    directions = ROUNDS[opts.get("round", "3")]
     os.makedirs(outdir, exist_ok=True)
     pins = {}
     for name, crop in FIND.items():
