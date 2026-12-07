@@ -15,9 +15,10 @@ halo, painted), D1 as the reference. Round 5: E3 with three new skull shapes.
 Round 6: S2's head on today's square jaw.
 Round 7: T1 with wider tooth gaps and a rounder dome.
 Round 8: closer to the skull raid marker's style (P67).
-Round 9 (default): a bone-white skull with the fit color around it; trapezoid jaws.
+Round 9: a bone-white skull with the fit color around it; trapezoid jaws.
+Round 10 (default): round 8's skull with a flared jaw, white with the color around it.
 
-Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2|3|4|5|6|7|8|9]
+Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1..10]
 """
 import json
 import math
@@ -588,6 +589,30 @@ def trap_shape(wing, base):
     return parts
 
 
+# Round 10 (2026-12-08): round 9's jaws were a misunderstanding. Back to round 8's R skull
+# (cheek points, step in to the jaw), with the jaw flared: wider at the bottom than at the top,
+# as the user marked on the P67 screenshot (p67-mouth-detail, about 1.25 times).
+
+def r_flare(top_half, bottom_half):
+    def parts(x, y):
+        u, v = (x - 0.5) * 2, (y - 0.5) * 2
+        dome = ellipse(u, v, 0, -0.2, 0.95, 0.76)
+        wings = (abs(u) / 0.98 + abs(v - 0.2) / 0.34 - 1) * 0.3
+        top, bottom = 0.33, 0.96
+        half = top_half + (bottom_half - top_half) * (v - top) / (bottom - top)
+        jaw = max(abs(u) - half, top - v, v - bottom)
+        d = min(smin(dome, wings, 0.14), jaw)
+        if d > 0:
+            return False, False
+        au = abs(u)
+        brow = -0.02 - 0.3 * (au - 0.12)
+        eyes = ellipse(au, v, 0.42, 0.0, 0.31, 0.24) <= 0 and v >= brow
+        nose_h = 0.26 <= v <= 0.48 and au <= 0.15 * (v - 0.26) / 0.22 + 0.01
+        teeth = gaps(u, v, (-0.22, 0, 0.22), 0.64, 1.0, 0.05)
+        return True, eyes or nose_h or teeth
+    return parts
+
+
 def placed(shape, left, top, w, h, tex):
     """A shape of w x h pixels at (left, top) inside a tex x tex box, as a unit shape."""
     return lambda x, y: (0 <= x * tex - left <= w and 0 <= y * tex - top <= h
@@ -652,6 +677,8 @@ def body_of(parts):
 
 SHAPES = {"today": skull_parts, "s1": s1_soft, "s2": s2_classic, "s3": s3_grim,
           "r": r_shape,
+          "rf": r_flare(0.52, 0.66),
+          "rf2": r_flare(0.5, 0.74),
           "ra": trap_shape(0.98, 0.72),
           "rb": trap_shape(0.84, 0.62),
           "u1": u_shape(0.9, 0.76, -0.2, 0.68, 0.5, 0.25),
@@ -716,6 +743,10 @@ def shape_sheet(out, names):
 
 ROUNDS = {
     "1": {"a-coin": coin, "b-ink": ink, "c-plate": plate},
+    "10": {"r2-edge": raid_style("edge"),
+           "f1-edge": white_style("edge", "rf"),
+           "f2-aura": white_style("aura", "rf"),
+           "f4-stained": white_style("stained", "rf")},
     "9": {"w1-edge-a": white_style("edge", "ra"),
           "w1-edge-b": white_style("edge", "rb"),
           "w2-aura": white_style("aura", "ra"),
@@ -796,10 +827,10 @@ def strips(src, draw, out):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
-    if len(args) != 2 or opts.get("round", "9") not in ROUNDS:
+    if len(args) != 2 or opts.get("round", "10") not in ROUNDS:
         sys.exit(__doc__)
     shots, outdir = args
-    directions = ROUNDS[opts.get("round", "9")]
+    directions = ROUNDS[opts.get("round", "10")]
     os.makedirs(outdir, exist_ok=True)
     pins = {}
     for name, crop in FIND.items():
@@ -815,7 +846,7 @@ def main():
             composite(clean[name], pins[name], draw, big).crop(box).save(f"{outdir}/{d}-{key}.png")
     for d, draw in {"today": today, **directions}.items():
         strips(clean["p65-08-small"], draw, f"{outdir}/{d}-strip")
-    shape_sheet(f"{outdir}/shapes.png", opts.get("shapes", "r,ra,rb").split(","))
+    shape_sheet(f"{outdir}/shapes.png", opts.get("shapes", "r,rf,rf2").split(","))
     print("wrote", outdir)
 
 
