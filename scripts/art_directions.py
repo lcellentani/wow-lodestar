@@ -8,7 +8,10 @@ zoom: 1 UI unit = 1.8 px (P65).
 
 Needs Pillow (local tooling only). Writes PNGs into <outdir>.
 
-Usage: python scripts/art_directions.py <screenshots/p65> <outdir>
+Round 1: the three first directions (A coin, B ink skull, C quiet plate). Round 2 (default):
+four refinements of C after the user picked it.
+
+Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2]
 """
 import json
 import math
@@ -212,7 +215,80 @@ def plate(fit, big):
     return p.im
 
 
-DIRECTIONS = {"a-coin": coin, "b-ink": ink, "c-plate": plate}
+# Round 2: C refined after the user's pick (2026-12-07). The border is drawn as rings, as the
+# tooltip's frame (dark outer line, a light line, a black inner line), so a translucent plate
+# shows the map and not the layers under it. More dark plate around a smaller skull, one size
+# for all five fit colors.
+
+BONE = (0.96, 0.83, 0.66)        # the tooltip frame's light line (screenshot 2026-12-02 194556)
+TT_NAVY = (0.094, 0.082, 0.16)   # the tooltip's background, (24, 21, 41)
+
+
+def ring(d, inner, seed):
+    """Alpha of a ring: a disc of d px minus a centered disc of inner px, same wobble."""
+    outer = down(mask(wobble_disc(seed), d), d)
+    hole = down(mask(wobble_disc(seed), inner), inner)
+    pad = Image.new("L", outer.size)
+    pad.paste(hole, ((outer.size[0] - hole.size[0]) // 2, (outer.size[1] - hole.size[1]) // 2))
+    return ImageChops.subtract(outer, pad)
+
+
+def radial(size, center, edge):
+    g = Image.radial_gradient("L").resize((size, size))
+    return g.point(lambda v: round(255 * min(1, center + (edge - center) * min(1, v / 181))))
+
+
+def plate2(rim_color, plate_color, plate_alpha, vignette=False):
+    def draw(fit, big):
+        d = (22 if big else 18) * UI           # 40 / 32 px, as round 1's C
+        k = 1.15 if big else 1.0
+        line, rim_w = 0.8 * k, 1.8 * k          # dark lines and the rim, in px
+        box = round(d + 20)
+        p = Pin(box)
+        seed = 0.4
+        sil = cached(("p2-sil", d), lambda: down(mask(wobble_disc(seed), d), d))
+        d_rim, d_line, d_plate = d - 2 * line, d - 2 * (line + rim_w), d - 2 * (2 * line + rim_w)
+        plate_m = cached(("p2-plate", d), lambda: down(mask(wobble_disc(seed), d_plate), d_plate))
+        # Shadow outside the plate only, so a translucent plate shows the map, not the shadow.
+        sh = shadow(sil, box, 2.6, 0.6)
+        hole = Image.new("L", (box, box))
+        hole.paste(plate_m, ((box - plate_m.size[0]) // 2, (box - plate_m.size[1]) // 2))
+        p.layer(ImageChops.subtract(sh, hole), (0, 0, 0), dy=1.5)
+        p.layer(cached(("p2-r0", d), lambda: ring(d, d_rim, seed)), INK)
+        rc = CLIENT[fit] if rim_color == "fit" else rim_color
+        p.layer(cached(("p2-r1", d), lambda: ring(d_rim, d_line, seed)), rc, shade=bevel(64, 1.0, 0.55))
+        p.layer(cached(("p2-r2", d), lambda: ring(d_line, d_plate, seed)), (0.02, 0.015, 0.01))
+        shade = radial(64, 1.0, 0.45) if vignette else vgrad(64, 0.7, 1.0)
+        p.layer(plate_m, plate_color, shade=shade, opacity=plate_alpha)
+        s = d * 0.52
+        sk = cached(("p2-skull", d), lambda: down(mask(skull, s), s))
+        p.layer(sk, CLIENT[fit], shade=vgrad(64, 1.0, 0.7), dy=0.3)
+        return p.im
+    return draw
+
+
+def today(fit, big):
+    """Today's pin (Pins.xml): shadow, fit-colored edge disc, dark plate, skull."""
+    disc_ui, plate_ui, skull_ui = (30, 24, 20) if big else (22, 18, 14)
+    d, pl, s = disc_ui * UI, plate_ui * UI, skull_ui * UI
+    box = round(d + 30)
+    p = Pin(box)
+    sil = cached(("t-sil", d), lambda: down(mask(lambda x, y: (x - .5) ** 2 + (y - .5) ** 2 <= .25, d), d))
+    p.layer(shadow(sil, box, 5 * UI / 1.8, 0.75), (0, 0, 0), dy=1.5)
+    p.layer(sil, CLIENT[fit])
+    p.layer(cached(("t-pl", pl), lambda: down(mask(lambda x, y: (x - .5) ** 2 + (y - .5) ** 2 <= .25, pl), pl)),
+            (0.1, 0.08, 0.05))
+    p.layer(cached(("t-sk", s), lambda: down(mask(skull, s), s)), CLIENT[fit])
+    return p.im
+
+
+ROUNDS = {
+    "1": {"a-coin": coin, "b-ink": ink, "c-plate": plate},
+    "2": {"c1-thin": plate2("fit", PLATE, 1.0),
+          "c2-bone": plate2(BONE, PLATE, 1.0),
+          "c3-bone-glass": plate2(BONE, PLATE, 0.75),
+          "c4-tooltip": plate2(BONE, TT_NAVY, 0.75, vignette=True)},
+}
 
 
 def composite(base, pins, draw, big):
@@ -254,9 +330,12 @@ def strips(src, draw, out):
 
 
 def main():
-    if len(sys.argv) != 3:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
+    if len(args) != 2 or opts.get("round", "2") not in ROUNDS:
         sys.exit(__doc__)
-    shots, outdir = sys.argv[1], sys.argv[2]
+    shots, outdir = args
+    directions = ROUNDS[opts.get("round", "2")]
     os.makedirs(outdir, exist_ok=True)
     pins = {}
     for name, crop in FIND.items():
@@ -268,9 +347,9 @@ def main():
     clean = {n: Image.open(f"{shots}/{n}-clean.png").convert("RGB") for n in FIND}
     for key, (name, box, big) in CROPS.items():
         Image.open(f"{shots}/{name}.png").convert("RGB").crop(box).save(f"{outdir}/today-{key}.png")
-        for d, draw in DIRECTIONS.items():
+        for d, draw in directions.items():
             composite(clean[name], pins[name], draw, big).crop(box).save(f"{outdir}/{d}-{key}.png")
-    for d, draw in DIRECTIONS.items():
+    for d, draw in {"today": today, **directions}.items():
         strips(clean["p65-08-small"], draw, f"{outdir}/{d}-strip")
     print("wrote", outdir)
 
