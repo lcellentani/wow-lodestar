@@ -76,6 +76,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P62 | skull pins and zone Tooltip | [~] | 2026-12-01, 2026-12-02 | live; 1-8 and 10 pass; 9 in part (Tooltip at a level-up pending in play, `notes/todo-p62-pending-checks.md`) |
 | P64 | zone PvP status API | [x] | 2026-12-02 | live; `GetZonePVPInfo` is nil; `C_PvP.GetZonePVPInfo` returns `friendly, false, Alliance` in Stormwind but nothing in open-world zones (Burning Steppes, Redridge): not usable for `faction` |
 | P65 | map pin sizes and scale (art pass 1) | [x] | 2026-12-07 | live; every map pin has effective scale 0.64 at minimum zoom (1 UI unit = 1.8 px at 3840x2160); Blizzard pins keep one size on both maps; our disc is the largest visible icon |
+| P67 | skull raid marker as a style reference (art pass 1) | [x] | 2026-12-07 | live; `Interface\TargetingFrame\UI-RaidTargetingIcon_8` loads (file ID 137008); bone-white painted skull with a cool violet edge |
 
 ## Confirmed APIs
 
@@ -1970,4 +1971,20 @@ Commands in `notes/spec-art-threat-pin.md`, "P65: measurements". Run 2026-12-07,
 - Visible art, measured on `p65-06-names` at 4x (about +-2 px): our disc ~40 px (fills its 39.6 px box), the `?` ~34 px of a 57.6 px box, the house ~26 px of 28.8, the ring ~22 px of 43.2. Our disc is the largest visible icon on the small map. The `?` is the closest native look: a saturated yellow disc with a dark outline, slightly shaded and with a softer, less regular edge than ours.
 - 7 passes (maximized map; `p65-07`): effective scale still 0.64. `LodestarThreatPinLargeTemplate`: `ShadowDisc` 64, `DiscEdge` 30 (54 px), `Disc` 24, `Skull` 20 (36 px). `AreaPOIPinTemplate` and `QuestPinTemplate` report the same sizes as on the small map: Blizzard's icons keep one size while the map art grows. Our pins grow by choice (disc 22 to 30, ring 24 to 32), so on the maximized map our disc is about 1.6 times the `?` and twice the house. `LodestarInstancePinTemplate` not run (its size is set in `Modules/Instances.lua`).
 - 8 passes (`p65-08-small`, `p65-08-maxi`, and `-clean` versions taken after `/ls toggle ThreatOverlay` and `/ls toggle ZoneLabels`, both turned back on): full 3840x2160, not zoomed, Letter to Stormpike selected. The maximized shot shows all five fit colors. The clean shots differ from the others only where the skulls were, so the backgrounds line up for compositing.
+
+### P67: the skull raid marker as a style reference (art pass 1)
+
+Asked by the user in round 8 of the threat pin art pass (`notes/spec-art-threat-pin.md`): get the pin closer to the game's skull raid marker. Run 2026-12-07, live, out of combat, map closed; screenshot `screenshots/p67/p67-skull-icon.png`. Lines (APIs from P46, P61, P65):
+
+```
+/run local b=UIParent:CreateTexture(nil,"BACKGROUND") b:SetColorTexture(.2,.2,.2) b:SetSize(300,300) b:SetPoint("CENTER")
+```
+
+```
+/run local t=UIParent:CreateTexture(nil,"OVERLAY") t:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcon_8") t:SetSize(256,256) t:SetPoint("CENTER") print(t:GetTexture())
+```
+
+- Passes: the file loads on Forever and prints file ID `137008`; the sheet fallback (`UI-RaidTargetingIcons` with tex coords) was not needed.
+- Style facts, measured on the screenshot (the art itself is Blizzard's: a reference only, never copied or traced): about square (422 x 442 px at 256 UI units). A broad dome almost the full width; cheekbones jutting out as points at nose level; a sharp step in to a square jaw about 62% of the width, with three narrow tooth gaps open at the bottom edge; large eye sockets slanted down toward the nose; an inverted-V nose.
+- Paint: bone white (234, 233, 226) with cream shadows (202, 192, 163) and warm brown in the deepest gaps (35, 30, 18); volume from light and dark planes (lit dome and cheekbones, shadow under the brows and around the nose). The edge is a cool blue-violet, dark outside (about 66, 62, 112) and lavender inside (up to 155, 145, 215), not black.
 
