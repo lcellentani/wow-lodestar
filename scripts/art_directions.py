@@ -16,9 +16,10 @@ Round 6: S2's head on today's square jaw.
 Round 7: T1 with wider tooth gaps and a rounder dome.
 Round 8: closer to the skull raid marker's style (P67).
 Round 9: a bone-white skull with the fit color around it; trapezoid jaws.
-Round 10 (default): round 8's skull with a flared jaw, white with the color around it.
+Round 10: round 8's skull with a flared jaw, white with the color around it.
+Round 11 (default): stained bone with a 1 px dark, not black, outline; a subtler flare.
 
-Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1..10]
+Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1..11]
 """
 import json
 import math
@@ -644,7 +645,13 @@ def white_style(mode, shape):
                 solid_big.filter(ImageFilter.MaxFilter(2 * round(px * SS) + 1)), n))
         shade = cached(("w-planes", shape, s), lambda: planes(placed(body_fn, pad, pad, s, s, n), n))
         light, dark = BONE_LIGHT, BONE_SHADOW
-        if mode == "aura":
+        if mode.startswith("line-"):
+            # Round 11: stained bone with a 1 px outline that is dark but not black.
+            line = {"line-ink": INK, "line-ink60": INK, "line-violet": VIOLET_DARK,
+                    "line-fit": mix((0, 0, 0), CLIENT[fit], 0.35)}[mode]
+            p.layer(shadow(grow(1.0), box, 2.0, 0.6), (0, 0, 0), dy=1.5)
+            p.layer(grow(1.0), line)
+        elif mode == "aura":
             glow = shadow(grow(1.8), box, 1.8, 1.0).point(lambda v: min(255, round(v * 2.2)))
             p.layer(glow, CLIENT[fit])
             p.layer(grow(0.8), INK)
@@ -657,8 +664,9 @@ def white_style(mode, shape):
         if mode == "edge-eyes":
             holes = ImageChops.subtract(solid, body).filter(ImageFilter.GaussianBlur(0.4))
             p.layer(holes, CLIENT[fit], shade=radial(64, 1.0, 0.55))
-        if mode == "stained":
-            light, dark = mix(BONE_LIGHT, CLIENT[fit], 0.4), mix(BONE_SHADOW, CLIENT[fit], 0.4)
+        if mode == "stained" or mode.startswith("line-"):
+            k = 0.6 if mode == "line-ink60" else 0.4
+            light, dark = mix(BONE_LIGHT, CLIENT[fit], k), mix(BONE_SHADOW, CLIENT[fit], k)
         p.im.alpha_composite(paint(body, tone(shade, dark, light), box))
         return p.im
     return draw
@@ -678,6 +686,7 @@ def body_of(parts):
 SHAPES = {"today": skull_parts, "s1": s1_soft, "s2": s2_classic, "s3": s3_grim,
           "r": r_shape,
           "rf": r_flare(0.52, 0.66),
+          "rf1": r_flare(0.53, 0.64),
           "rf2": r_flare(0.5, 0.74),
           "ra": trap_shape(0.98, 0.72),
           "rb": trap_shape(0.84, 0.62),
@@ -743,6 +752,11 @@ def shape_sheet(out, names):
 
 ROUNDS = {
     "1": {"a-coin": coin, "b-ink": ink, "c-plate": plate},
+    "11": {"f4-stained": white_style("stained", "rf"),
+           "g1-ink": white_style("line-ink", "rf1"),
+           "g2-violet": white_style("line-violet", "rf1"),
+           "g3-fit": white_style("line-fit", "rf1"),
+           "g4-ink-60": white_style("line-ink60", "rf1")},
     "10": {"r2-edge": raid_style("edge"),
            "f1-edge": white_style("edge", "rf"),
            "f2-aura": white_style("aura", "rf"),
@@ -827,10 +841,10 @@ def strips(src, draw, out):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
-    if len(args) != 2 or opts.get("round", "10") not in ROUNDS:
+    if len(args) != 2 or opts.get("round", "11") not in ROUNDS:
         sys.exit(__doc__)
     shots, outdir = args
-    directions = ROUNDS[opts.get("round", "10")]
+    directions = ROUNDS[opts.get("round", "11")]
     os.makedirs(outdir, exist_ok=True)
     pins = {}
     for name, crop in FIND.items():
@@ -846,7 +860,7 @@ def main():
             composite(clean[name], pins[name], draw, big).crop(box).save(f"{outdir}/{d}-{key}.png")
     for d, draw in {"today": today, **directions}.items():
         strips(clean["p65-08-small"], draw, f"{outdir}/{d}-strip")
-    shape_sheet(f"{outdir}/shapes.png", opts.get("shapes", "r,rf,rf2").split(","))
+    shape_sheet(f"{outdir}/shapes.png", opts.get("shapes", "r,rf1,rf").split(","))
     print("wrote", outdir)
 
 
