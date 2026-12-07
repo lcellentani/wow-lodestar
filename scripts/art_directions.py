@@ -14,9 +14,10 @@ square, and the inverse (color in the plate). Round 4 (default): the skull alone
 halo, painted), D1 as the reference. Round 5: E3 with three new skull shapes.
 Round 6: S2's head on today's square jaw.
 Round 7: T1 with wider tooth gaps and a rounder dome.
-Round 8 (default): closer to the skull raid marker's style (P67).
+Round 8: closer to the skull raid marker's style (P67).
+Round 9 (default): a bone-white skull with the fit color around it; trapezoid jaws.
 
-Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2|3|4|5|6|7|8]
+Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2|3|4|5|6|7|8|9]
 """
 import json
 import math
@@ -560,6 +561,84 @@ def paint(alpha, rgb, box):
     return tile
 
 
+# Round 9 (2026-12-07): the user prefers the bone-white skull (R2, R3: it keeps the "skull"
+# idea and feels familiar) but its color must say more. Four ways to put the fit color around
+# a white skull, and a trapezoid jaw: the sides slant straight from the cheek points to the
+# jaw's bottom corners, with the base expanded (A) or the cheek points brought in (B).
+
+def trap_shape(wing, base):
+    def parts(x, y):
+        u, v = (x - 0.5) * 2, (y - 0.5) * 2
+        dome = ellipse(u, v, 0, -0.2, 0.95, 0.76)
+        cheek_v, bottom = 0.2, 0.96
+        if v <= cheek_v:
+            lower = (abs(u) / wing + (cheek_v - v) / 0.34 - 1) * 0.3
+        else:
+            half = wing + (base - wing) * (v - cheek_v) / (bottom - cheek_v)
+            lower = max(abs(u) - half, v - bottom)
+        d = smin(dome, lower, 0.1)
+        if d > 0:
+            return False, False
+        au = abs(u)
+        brow = -0.02 - 0.3 * (au - 0.12)
+        eyes = ellipse(au, v, 0.42, 0.0, 0.31, 0.24) <= 0 and v >= brow
+        nose_h = 0.26 <= v <= 0.48 and au <= 0.15 * (v - 0.26) / 0.22 + 0.01
+        teeth = gaps(u, v, (-0.23, 0, 0.23), 0.64, 1.0, 0.05)
+        return True, eyes or nose_h or teeth
+    return parts
+
+
+def placed(shape, left, top, w, h, tex):
+    """A shape of w x h pixels at (left, top) inside a tex x tex box, as a unit shape."""
+    return lambda x, y: (0 <= x * tex - left <= w and 0 <= y * tex - top <= h
+                         and shape((x * tex - left) / w, (y * tex - top) / h))
+
+
+def mix(a, b, t):
+    return tuple(x + (y - x) * t for x, y in zip(a, b))
+
+
+def white_style(mode, shape):
+    parts = SHAPES[shape]
+    body_fn, solid_fn = body_of(parts), solid_of(parts)
+
+    def draw(fit, big):
+        s = (17 if big else 15) * UI
+        pad = 6                                 # room for edges and glows outside the skull
+        n = s + 2 * pad
+        box = round(n + 16)
+        p = Pin(box)
+
+        def m(fn, key):
+            return cached(("w", key, shape, s), lambda: mask(placed(fn, pad, pad, s, s, n), n))
+        body_big, solid_big = m(body_fn, "body"), m(solid_fn, "solid")
+        body, solid = down(body_big, n), down(solid_big, n)
+
+        def grow(px):
+            return cached(("w-grow", shape, s, px), lambda: down(
+                solid_big.filter(ImageFilter.MaxFilter(2 * round(px * SS) + 1)), n))
+        shade = cached(("w-planes", shape, s), lambda: planes(placed(body_fn, pad, pad, s, s, n), n))
+        light, dark = BONE_LIGHT, BONE_SHADOW
+        if mode == "aura":
+            glow = shadow(grow(1.8), box, 1.8, 1.0).point(lambda v: min(255, round(v * 2.2)))
+            p.layer(glow, CLIENT[fit])
+            p.layer(grow(0.8), INK)
+        else:
+            edge = {"edge": 2.4, "edge-eyes": 1.8, "stained": 1.6}[mode]
+            p.layer(shadow(grow(edge + 0.8), box, 2.0, 0.6), (0, 0, 0), dy=1.5)
+            p.layer(grow(edge + 0.8), INK)
+            p.layer(grow(edge), CLIENT[fit], shade=bevel(64, 1.0, 0.62))
+        p.layer(solid, (0.05, 0.04, 0.03))
+        if mode == "edge-eyes":
+            holes = ImageChops.subtract(solid, body).filter(ImageFilter.GaussianBlur(0.4))
+            p.layer(holes, CLIENT[fit], shade=radial(64, 1.0, 0.55))
+        if mode == "stained":
+            light, dark = mix(BONE_LIGHT, CLIENT[fit], 0.4), mix(BONE_SHADOW, CLIENT[fit], 0.4)
+        p.im.alpha_composite(paint(body, tone(shade, dark, light), box))
+        return p.im
+    return draw
+
+
 def solid_of(parts):
     return lambda x, y: parts(x, y)[0]
 
@@ -573,6 +652,8 @@ def body_of(parts):
 
 SHAPES = {"today": skull_parts, "s1": s1_soft, "s2": s2_classic, "s3": s3_grim,
           "r": r_shape,
+          "ra": trap_shape(0.98, 0.72),
+          "rb": trap_shape(0.84, 0.62),
           "u1": u_shape(0.9, 0.76, -0.2, 0.68, 0.5, 0.25),
           "u2": u_shape(0.98, 0.8, -0.16, 0.68, 0.5, 0.25),
           "u3": u_shape(0.98, 0.8, -0.16, 0.72, 0.58, 0.29),
@@ -635,6 +716,11 @@ def shape_sheet(out, names):
 
 ROUNDS = {
     "1": {"a-coin": coin, "b-ink": ink, "c-plate": plate},
+    "9": {"w1-edge-a": white_style("edge", "ra"),
+          "w1-edge-b": white_style("edge", "rb"),
+          "w2-aura": white_style("aura", "ra"),
+          "w3-edge-eyes": white_style("edge-eyes", "ra"),
+          "w4-stained": white_style("stained", "ra")},
     "8": {"u3-dome-jaw": skull_only("painted", "u3"),
           "r1-tinted": raid_style("tinted"),
           "r2-edge": raid_style("edge"),
@@ -710,10 +796,10 @@ def strips(src, draw, out):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
-    if len(args) != 2 or opts.get("round", "8") not in ROUNDS:
+    if len(args) != 2 or opts.get("round", "9") not in ROUNDS:
         sys.exit(__doc__)
     shots, outdir = args
-    directions = ROUNDS[opts.get("round", "8")]
+    directions = ROUNDS[opts.get("round", "9")]
     os.makedirs(outdir, exist_ok=True)
     pins = {}
     for name, crop in FIND.items():
@@ -729,7 +815,7 @@ def main():
             composite(clean[name], pins[name], draw, big).crop(box).save(f"{outdir}/{d}-{key}.png")
     for d, draw in {"today": today, **directions}.items():
         strips(clean["p65-08-small"], draw, f"{outdir}/{d}-strip")
-    shape_sheet(f"{outdir}/shapes.png", opts.get("shapes", "today,u3,r").split(","))
+    shape_sheet(f"{outdir}/shapes.png", opts.get("shapes", "r,ra,rb").split(","))
     print("wrote", outdir)
 
 
