@@ -13,9 +13,10 @@ refinements of C after the user picked it. Round 3 (default): C1 on a dark blue 
 square, and the inverse (color in the plate). Round 4 (default): the skull alone (outline,
 halo, painted), D1 as the reference. Round 5: E3 with three new skull shapes.
 Round 6: S2's head on today's square jaw.
-Round 7 (default): T1 with wider tooth gaps and a rounder dome.
+Round 7: T1 with wider tooth gaps and a rounder dome.
+Round 8 (default): closer to the skull raid marker's style (P67).
 
-Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2|3|4|5|6|7]
+Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2|3|4|5|6|7|8]
 """
 import json
 import math
@@ -463,6 +464,102 @@ def u_shape(rx, ry, cy, cheek, jaw_half, gap_x):
     return parts
 
 
+# Round 8 (2026-12-07): closer to the game's skull raid marker (P67), in style only: a broad
+# dome, cheekbones jutting out at nose level, a sharp step in to a square jaw with three gaps
+# open at the bottom, big slanted eye sockets, an inverted-V nose; painted in light and dark
+# planes, with a cool violet edge. Original shapes; nothing traced.
+
+def r_shape(x, y):
+    u, v = (x - 0.5) * 2, (y - 0.5) * 2
+    dome = ellipse(u, v, 0, -0.2, 0.95, 0.76)
+    wings = (abs(u) / 0.98 + abs(v - 0.2) / 0.34 - 1) * 0.3     # cheekbones, pointed
+    jaw = rbox(u, v, 0, 0.64, 0.6, 0.31, 0.06)
+    d = min(smin(dome, wings, 0.14), jaw)
+    if d > 0:
+        return False, False
+    au = abs(u)
+    brow = -0.02 - 0.3 * (au - 0.12)
+    eyes = ellipse(au, v, 0.42, 0.0, 0.31, 0.24) <= 0 and v >= brow
+    nose_h = 0.26 <= v <= 0.48 and au <= 0.15 * (v - 0.26) / 0.22 + 0.01
+    teeth = gaps(u, v, (-0.21, 0, 0.21), 0.64, 1.0, 0.05)
+    return True, eyes or nose_h or teeth
+
+
+SHAPES_R = {"r": r_shape}
+
+VIOLET_DARK = (0.26, 0.24, 0.44)     # the marker's edge, outside (P67)
+VIOLET_LIGHT = (0.6, 0.57, 0.84)     # and inside
+BONE_LIGHT = (0.92, 0.91, 0.87)      # the marker's bone (P67)
+BONE_SHADOW = (0.66, 0.6, 0.47)      # its cream shadow, deepened for 24 px
+
+
+def planes(body_fn, s):
+    """Painted planes: light from the top left on a soft height field, darker near every
+    edge and hole, a little darker toward the jaw. An 'L' image of s x s."""
+    k = 4
+    big = down(mask(body_fn, s * k, ss=2), s * k)
+    h = big.filter(ImageFilter.GaussianBlur(1.1 * k))
+    lit = ImageChops.subtract(h, ImageChops.offset(h, round(0.9 * k), round(0.9 * k)), 1.0, 128)
+    lit = lit.point(lambda a: round(255 * min(1, max(0, 0.78 + (a - 128) / 255 * 2.2))))
+    occ = big.filter(ImageFilter.GaussianBlur(1.4 * k)).point(lambda a: round(255 * (0.5 + 0.5 * a / 255)))
+    out = ImageChops.multiply(lit, occ)
+    out = ImageChops.multiply(out, vgrad(out.size[0], 1.0, 0.82))
+    return down(out, s)
+
+
+def tone(shade, dark, light):
+    """Two-tone paint: shade 0 is dark, 255 is light."""
+    chans = [shade.point(lambda a, d=d, l=l: round(255 * (d + (l - d) * a / 255))) for d, l in zip(dark, light)]
+    return Image.merge("RGB", chans)
+
+
+def raid_style(mode):
+    parts = r_shape
+    body_fn, solid_fn = body_of(parts), solid_of(parts)
+
+    def draw(fit, big):
+        s = (17 if big else 15) * UI
+        box = round(s + 20)
+        p = Pin(box)
+        body = cached(("r-body", s), lambda: down(mask(body_fn, s), s))
+        solid = cached(("r-solid", s), lambda: down(mask(solid_fn, s), s))
+
+        def grow(px):
+            return cached(("r-grow", s, px), lambda: down(
+                mask(solid_fn, s).filter(ImageFilter.MaxFilter(2 * round(px * SS) + 1)), s))
+        shade = cached(("r-planes", s), lambda: planes(body_fn, s))
+        p.layer(shadow(grow(1.6), box, 2.0, 0.65), (0, 0, 0), dy=1.5)
+        if mode == "tinted":
+            p.layer(grow(1.0), VIOLET_DARK)
+            p.layer(grow(0.4), VIOLET_LIGHT)
+            p.layer(solid, (0.05, 0.04, 0.03))
+            p.layer(body, CLIENT[fit], shade=shade)
+        elif mode == "edge":
+            p.layer(grow(1.6), INK)
+            p.layer(grow(1.0), CLIENT[fit], shade=bevel(64, 1.0, 0.6))
+            p.layer(solid, (0.05, 0.04, 0.03))
+            p.layer(body, BONE_LIGHT, shade=None)   # base, then the painted tones on top
+            p.im.alpha_composite(paint(body, tone(shade, BONE_SHADOW, BONE_LIGHT), box))
+        else:  # "eyes": bone and violet, the sockets and nose lit in the fit color
+            p.layer(grow(1.0), VIOLET_DARK)
+            p.layer(grow(0.4), VIOLET_LIGHT)
+            glow = cached(("r-glow", s), lambda: ImageChops.subtract(solid, body).filter(ImageFilter.GaussianBlur(0.5)))
+            p.layer(solid, (0.05, 0.04, 0.03))
+            p.layer(glow, CLIENT[fit], shade=radial(64, 1.0, 0.5))
+            p.im.alpha_composite(paint(body, tone(shade, BONE_SHADOW, BONE_LIGHT), box))
+        return p.im
+    return draw
+
+
+def paint(alpha, rgb, box):
+    """An RGBA tile of the box with a pre-colored image centered."""
+    tile = Image.new("RGBA", (box, box), (0, 0, 0, 0))
+    im = rgb.copy()
+    im.putalpha(alpha)
+    tile.paste(im, ((box - alpha.size[0]) // 2, (box - alpha.size[1]) // 2))
+    return tile
+
+
 def solid_of(parts):
     return lambda x, y: parts(x, y)[0]
 
@@ -475,6 +572,7 @@ def body_of(parts):
 
 
 SHAPES = {"today": skull_parts, "s1": s1_soft, "s2": s2_classic, "s3": s3_grim,
+          "r": r_shape,
           "u1": u_shape(0.9, 0.76, -0.2, 0.68, 0.5, 0.25),
           "u2": u_shape(0.98, 0.8, -0.16, 0.68, 0.5, 0.25),
           "u3": u_shape(0.98, 0.8, -0.16, 0.72, 0.58, 0.29),
@@ -537,6 +635,10 @@ def shape_sheet(out, names):
 
 ROUNDS = {
     "1": {"a-coin": coin, "b-ink": ink, "c-plate": plate},
+    "8": {"u3-dome-jaw": skull_only("painted", "u3"),
+          "r1-tinted": raid_style("tinted"),
+          "r2-edge": raid_style("edge"),
+          "r3-eyes": raid_style("eyes")},
     "7": {"e3-painted": skull_only("painted"),
           "t1-jaw": skull_only("painted", "t1"),
           "u1-gaps": skull_only("painted", "u1"),
@@ -608,10 +710,10 @@ def strips(src, draw, out):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
-    if len(args) != 2 or opts.get("round", "7") not in ROUNDS:
+    if len(args) != 2 or opts.get("round", "8") not in ROUNDS:
         sys.exit(__doc__)
     shots, outdir = args
-    directions = ROUNDS[opts.get("round", "7")]
+    directions = ROUNDS[opts.get("round", "8")]
     os.makedirs(outdir, exist_ok=True)
     pins = {}
     for name, crop in FIND.items():
@@ -627,7 +729,7 @@ def main():
             composite(clean[name], pins[name], draw, big).crop(box).save(f"{outdir}/{d}-{key}.png")
     for d, draw in {"today": today, **directions}.items():
         strips(clean["p65-08-small"], draw, f"{outdir}/{d}-strip")
-    shape_sheet(f"{outdir}/shapes.png", opts.get("shapes", "today,t1,u1,u2,u3").split(","))
+    shape_sheet(f"{outdir}/shapes.png", opts.get("shapes", "today,u3,r").split(","))
     print("wrote", outdir)
 
 
