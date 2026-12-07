@@ -1,6 +1,6 @@
 # Art pass 1: the threat pin, and the art skill it teaches
 
-Status: Approved 2026-12-07 (drafted 2026-12-03 from a brainstorm the same day). Approach B chosen by the user (below); reviewed by a builder check, three answers folded in; the last open question answered 2026-12-07. Probe numbers reserved: **P65** (measurements, before any art) and **P66** (the chosen pin in game).
+Status: Approved 2026-12-07 (drafted 2026-12-03 from a brainstorm the same day). Approach B chosen by the user (below); reviewed by a builder check, three answers folded in; the last open question answered 2026-12-07. Pin design approved 2026-12-08 (steps 2-3 done, see "The approved pin"). Probe numbers reserved: **P65** (measurements, before any art) and **P66** (the chosen pin in game).
 Design doc reference: "Difficulty colors" (the fit color), "ThreatOverlay" (Module specs), "Two map sizes, two questions" (Feature set). Inputs from the user: `notes/lodestar-art-probes-handoff.md` and `notes/lodestar-art.skill` (the first draft of the `lodestar-art` skill, written in a desktop chat from about 21 screenshots).
 
 ## Why
@@ -143,6 +143,21 @@ Names: the pin's map position (0-1, to tell which house or `?` it is), then each
 
 **8. Screenshots for the crops** (item 4). Close the chat and take one screenshot of Eastern Kingdoms on the small map and one on the maximized map, not zoomed. Each should show parchment, green, orange and red zones, a coast, and at least one ring, one house and one `?` near a threat pin, as in 230335. The screenshots go into `screenshots/` as usual. The results are written into `notes/beta-probes.md` as P65.
 
+## The approved pin (2026-12-08)
+
+Approved by the user after 12 rounds on the artifact page "Threat Pin Directions" (round 12, direction H2). Drawn by `depth_style(0.8)` in `scripts/art_directions.py` (`--round=12`).
+
+- **No plate, no rim:** a painted skull alone, like the native icons (house, ring, Dungeon). The plate and disc of 5.5-5.7 go.
+- **Shape:** the game's skull raid marker as the reference (P67), redrawn, not traced. A round dome with small temple wings, angry eyes under a sloped brow, a triangular nose, three teeth gaps, and a jaw that flares a little (bottom about 1.2 times the top; `r_flare(0.53, 0.64)`).
+- **Size:** 15 UI units on the small map, 17 on the maximized map (27 and 31 screen px at P65's scale), between the ring (about 22 px) and the `?` (about 34 px).
+- **Color:** bone stained 60% toward the fit color from `GetQuestDifficultyColor`. Grey reads as mid grey; yellow leans mustard in the shadows (the accepted weakest point).
+- **Depth:** painted planes (light from the top left) plus the marker's bands at 80%: shadow under the brow and around the orbits, under the cheekbones and beside the nose; light on the cheekbone ridges, the brow and the dome.
+- **Edge:** a 1 px warm ink outline (0.16, 0.11, 0.06), dark but not black, and a soft drop shadow (2 px blur, 60%, 1.5 px down). The eye, nose and teeth holes are near black (0.05, 0.04, 0.03).
+
+Lessons for step 6: a face that tapers reads as a drop or a bulb; details under about 2 px are noise; the mouth carries the character; a white or bone skull keeps the "skull idea", while color needs area; native icons are painted objects with thin outlines and no plates; measure references in game (P67) rather than from memory; ask for a marked screenshot when a shape request is ambiguous.
+
 ## Open questions
+
+- [ ] **How the stained bone ships (step 4).** The color is bone plus a share of the fit color, not bone times it, so one texture tinted with `SetVertexColor` cannot draw it. The math gives an exact split into two layers with plain alpha blending: a pre-colored bone layer (outline, shadow, holes and the untinted part of the bone) and above it a white layer whose alpha is the fit color's share, tinted with the fit color. Only APIs already in use, and the colors stay the client's. The other routes: an additive tint layer (`SetBlendMode("ADD")`, not probed), or five pre-colored files per map size (the colors baked in, a lookup by fit level in `Pins.lua`). Claude recommends the alpha split.
 
 - [x] Where the finished skill lives (step 6): in this repo, `.claude/skills/lodestar-art/`, with the style bible and later art references beside it (the user, 2026-12-07).
