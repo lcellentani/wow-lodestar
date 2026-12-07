@@ -11,9 +11,9 @@ Needs Pillow (local tooling only). Writes PNGs into <outdir>.
 Round 1: the three first directions (A coin, B ink skull, C quiet plate). Round 2: four
 refinements of C after the user picked it. Round 3 (default): C1 on a dark blue plate, a rounded
 square, and the inverse (color in the plate). Round 4 (default): the skull alone (outline,
-halo, painted), D1 as the reference.
+halo, painted), D1 as the reference. Round 5 (default): E3 with three new skull shapes.
 
-Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2|3|4]
+Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2|3|4|5]
 """
 import json
 import math
@@ -344,34 +344,122 @@ def plate3(kind, inverse):
 
 # Round 4 (2026-12-07): the skull alone, as the native map icons (portal ring, city house) are
 # painted objects with a thin dark outline and no plate. Client colors.
+#
+# Round 5 (2026-12-07): E3 picked; three more organic skull shapes. Each is built from signed
+# distances (negative inside) in u, v from -1 to 1, v down, smoothly joined so the outline
+# flows: a shape returns (solid, hole) like skull_parts.
 
-def skull_only(style):
+def ellipse(u, v, cx, cy, rx, ry):
+    return (math.hypot((u - cx) / rx, (v - cy) / ry) - 1) * min(rx, ry)
+
+
+def rbox(u, v, cx, cy, hx, hy, r):
+    qx, qy = abs(u - cx) - (hx - r), abs(v - cy) - (hy - r)
+    return math.hypot(max(qx, 0), max(qy, 0)) + min(max(qx, qy), 0) - r
+
+
+def smin(a, b, k):
+    h = max(k - abs(a - b), 0) / k
+    return min(a, b) - h * h * k / 4
+
+
+def nose(u, v, top, bottom, half):
+    """A nose cavity: a point at the top, widening down."""
+    return top <= v <= bottom and abs(u) <= half * (v - top) / (bottom - top) + 0.015
+
+
+def gaps(u, v, xs, top, bottom, w):
+    return top <= v <= bottom and min(abs(u - x) for x in xs) <= w
+
+
+def s1_soft(x, y):
+    u, v = (x - 0.5) * 2, (y - 0.5) * 2
+    d = smin(ellipse(u, v, 0, -0.22, 0.86, 0.72), rbox(u, v, 0, 0.25, 0.64, 0.36, 0.26), 0.25)
+    d = smin(d, rbox(u, v, 0, 0.64, 0.44, 0.27, 0.2), 0.18)
+    if d > 0:
+        return False, False
+    eyes = ellipse(abs(u), v, 0.36, 0.06, 0.25, 0.23) <= 0
+    hole = eyes or nose(u, v, 0.24, 0.44, 0.1) or gaps(u, v, (-0.2, 0, 0.2), 0.66, 0.9, 0.045)
+    return True, hole
+
+
+def s2_classic(x, y):
+    u, v = (x - 0.5) * 2, (y - 0.5) * 2
+    head = smin(ellipse(u, v, 0, -0.22, 0.84, 0.74), rbox(u, v, 0, 0.2, 0.68, 0.26, 0.2), 0.2)
+    temples = ellipse(abs(u), v, 0.98, 0.08, 0.24, 0.2)        # hollow temples
+    head = max(head, -temples)
+    teeth = rbox(u, v, 0, 0.52, 0.42, 0.13, 0.06)
+    jaw = rbox(u, v, 0, 0.76, 0.44, 0.15, 0.12)
+    d = min(smin(head, teeth, 0.12), jaw)
+    if d > 0:
+        return False, False
+    au = abs(u)
+    brow = -0.2 + 0.2 * (1 - au / 0.62)                       # flat top, sloping to the nose
+    eyes = ellipse(au, v, 0.35, 0.05, 0.26, 0.25) <= 0 and v >= brow
+    line = 0.62 <= v <= 0.66 and au <= 0.44                     # between upper and lower teeth
+    hole = eyes or nose(u, v, 0.22, 0.4, 0.1) or line or         gaps(u, v, (-0.21, 0, 0.21), 0.42, 0.62, 0.04) or gaps(u, v, (-0.21, 0, 0.21), 0.66, 0.84, 0.04)
+    return True, hole
+
+
+def s3_grim(x, y):
+    u, v = (x - 0.5) * 2, (y - 0.5) * 2
+    head = ellipse(u, v, 0, -0.24, 0.86, 0.7)
+    # The face narrows toward the chin: a box whose half width shrinks with v.
+    half = 0.66 - 0.28 * max(0, (v - 0.1) / 0.8)
+    face = max(abs(u) - half, abs(v - 0.45) - 0.45) if -0.2 <= v <= 0.9 else 1
+    d = smin(head, face, 0.22)
+    if d > 0:
+        return False, False
+    au = abs(u)
+    brow = -0.12 + 0.26 * (1 - au / 0.62)                       # heavy, angled down to the nose
+    eyes = ellipse(au, v, 0.33, 0.12, 0.26, 0.26) <= 0 and v >= brow
+    hole = eyes or gaps(u, v, (-0.27, -0.09, 0.09, 0.27), 0.58, 0.88, 0.04)
+    return True, hole
+
+
+def solid_of(parts):
+    return lambda x, y: parts(x, y)[0]
+
+
+def body_of(parts):
+    def f(x, y):
+        s, h = parts(x, y)
+        return s and not h
+    return f
+
+
+SHAPES = {"today": skull_parts, "s1": s1_soft, "s2": s2_classic, "s3": s3_grim}
+
+
+def skull_only(style, shape="today"):
+    parts = SHAPES[shape]
+    body_fn, solid_fn = body_of(parts), solid_of(parts)
+
     def draw(fit, big):
         s = (17 if big else 15) * UI            # 31 / 27 px box, skull art about 24 px wide small
         box = round(s + 20)
         p = Pin(box)
-        body = cached(("e-body", s), lambda: down(mask(skull, s), s))
+        body = cached(("e-body", shape, s), lambda: down(mask(body_fn, s), s))
         if style == "halo":
-            solid = cached(("e-solid", s), lambda: down(mask(skull_solid, s), s))
+            solid = cached(("e-solid", shape, s), lambda: down(mask(solid_fn, s), s))
             halo = shadow(solid, box, 2.2, 1.0).point(lambda v: min(255, round(v * 1.8)))
             p.layer(halo, INK, opacity=0.85)
             # Eyes and teeth stay dark: a solid dark skull under the body.
             p.layer(solid, INK)
         else:
             def out():
-                m = mask(skull_solid, s).filter(ImageFilter.MaxFilter(2 * SS + 1))  # 1 px
+                m = mask(solid_fn, s).filter(ImageFilter.MaxFilter(2 * SS + 1))  # 1 px
                 return down(m, s)
-            o = cached(("e-out", s), out)
+            o = cached(("e-out", shape, s), out)
             p.layer(shadow(o, box, 2.0, 0.7), (0, 0, 0), dy=1.5)
             p.layer(o, INK)
         if style == "painted":
             def shade():
                 # Volume: a vertical falloff, darker near every edge and hole (soft occlusion).
-                sil = down(mask(skull, s), s)
-                occ = sil.filter(ImageFilter.GaussianBlur(1.6))
-                v = vgrad(sil.size[0], 1.0, 0.62)
+                occ = body.filter(ImageFilter.GaussianBlur(1.6))
+                v = vgrad(body.size[0], 1.0, 0.62)
                 return ImageChops.multiply(v, occ.point(lambda a: round(255 * (0.45 + 0.55 * a / 255))))
-            p.layer(body, CLIENT[fit], shade=cached(("e-shade", s), shade))
+            p.layer(body, CLIENT[fit], shade=cached(("e-shade", shape, s), shade))
             spot = cached(("e-spot", s), lambda: down(mask(
                 lambda x, y: (x - .4) ** 2 / .03 + (y - .3) ** 2 / .012 <= 1, s), s)
                 .filter(ImageFilter.GaussianBlur(1.2)))
@@ -382,8 +470,28 @@ def skull_only(style):
     return draw
 
 
+def shape_sheet(out):
+    """Each shape large (flat, 192 px) and as E3 at true size in all five colors."""
+    names = list(SHAPES)
+    big = 192
+    sheet = Image.new("RGB", (len(names) * (big + 24), big + 24), (239, 229, 207))
+    for i, n in enumerate(names):
+        m = down(mask(body_of(SHAPES[n]), big, ss=3), big)
+        o = down(mask(solid_of(SHAPES[n]), big, ss=3).filter(ImageFilter.MaxFilter(9)), big)
+        tile = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+        dark = Image.new("RGBA", (big, big), (40, 28, 15, 255)); dark.putalpha(o)
+        light = Image.new("RGBA", (big, big), (225, 215, 190, 255)); light.putalpha(m)
+        tile.alpha_composite(dark); tile.alpha_composite(light)
+        sheet.paste(tile, (12 + i * (big + 24), 12), tile)
+    sheet.save(out)
+
+
 ROUNDS = {
     "1": {"a-coin": coin, "b-ink": ink, "c-plate": plate},
+    "5": {"e3-painted": skull_only("painted"),
+          "s1-soft": skull_only("painted", "s1"),
+          "s2-classic": skull_only("painted", "s2"),
+          "s3-grim": skull_only("painted", "s3")},
     "4": {"d1-blue": plate3("disc", False),
           "e1-outline": skull_only("outline"),
           "e2-halo": skull_only("halo"),
@@ -441,10 +549,10 @@ def strips(src, draw, out):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
-    if len(args) != 2 or opts.get("round", "4") not in ROUNDS:
+    if len(args) != 2 or opts.get("round", "5") not in ROUNDS:
         sys.exit(__doc__)
     shots, outdir = args
-    directions = ROUNDS[opts.get("round", "4")]
+    directions = ROUNDS[opts.get("round", "5")]
     os.makedirs(outdir, exist_ok=True)
     pins = {}
     for name, crop in FIND.items():
@@ -460,6 +568,7 @@ def main():
             composite(clean[name], pins[name], draw, big).crop(box).save(f"{outdir}/{d}-{key}.png")
     for d, draw in {"today": today, **directions}.items():
         strips(clean["p65-08-small"], draw, f"{outdir}/{d}-strip")
+    shape_sheet(f"{outdir}/shapes.png")
     print("wrote", outdir)
 
 
