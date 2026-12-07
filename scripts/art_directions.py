@@ -10,9 +10,10 @@ Needs Pillow (local tooling only). Writes PNGs into <outdir>.
 
 Round 1: the three first directions (A coin, B ink skull, C quiet plate). Round 2: four
 refinements of C after the user picked it. Round 3 (default): C1 on a dark blue plate, a rounded
-square, and the inverse (color in the plate).
+square, and the inverse (color in the plate). Round 4 (default): the skull alone (outline,
+halo, painted), D1 as the reference.
 
-Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2|3]
+Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2|3|4]
 """
 import json
 import math
@@ -341,8 +342,52 @@ def plate3(kind, inverse):
     return draw
 
 
+# Round 4 (2026-12-07): the skull alone, as the native map icons (portal ring, city house) are
+# painted objects with a thin dark outline and no plate. Client colors.
+
+def skull_only(style):
+    def draw(fit, big):
+        s = (17 if big else 15) * UI            # 31 / 27 px box, skull art about 24 px wide small
+        box = round(s + 20)
+        p = Pin(box)
+        body = cached(("e-body", s), lambda: down(mask(skull, s), s))
+        if style == "halo":
+            solid = cached(("e-solid", s), lambda: down(mask(skull_solid, s), s))
+            halo = shadow(solid, box, 2.2, 1.0).point(lambda v: min(255, round(v * 1.8)))
+            p.layer(halo, INK, opacity=0.85)
+            # Eyes and teeth stay dark: a solid dark skull under the body.
+            p.layer(solid, INK)
+        else:
+            def out():
+                m = mask(skull_solid, s).filter(ImageFilter.MaxFilter(2 * SS + 1))  # 1 px
+                return down(m, s)
+            o = cached(("e-out", s), out)
+            p.layer(shadow(o, box, 2.0, 0.7), (0, 0, 0), dy=1.5)
+            p.layer(o, INK)
+        if style == "painted":
+            def shade():
+                # Volume: a vertical falloff, darker near every edge and hole (soft occlusion).
+                sil = down(mask(skull, s), s)
+                occ = sil.filter(ImageFilter.GaussianBlur(1.6))
+                v = vgrad(sil.size[0], 1.0, 0.62)
+                return ImageChops.multiply(v, occ.point(lambda a: round(255 * (0.45 + 0.55 * a / 255))))
+            p.layer(body, CLIENT[fit], shade=cached(("e-shade", s), shade))
+            spot = cached(("e-spot", s), lambda: down(mask(
+                lambda x, y: (x - .4) ** 2 / .03 + (y - .3) ** 2 / .012 <= 1, s), s)
+                .filter(ImageFilter.GaussianBlur(1.2)))
+            p.layer(ImageChops.multiply(spot, body), (1, 1, 1), opacity=0.55)
+        else:
+            p.layer(body, CLIENT[fit], shade=vgrad(64, 1.0, 0.68))
+        return p.im
+    return draw
+
+
 ROUNDS = {
     "1": {"a-coin": coin, "b-ink": ink, "c-plate": plate},
+    "4": {"d1-blue": plate3("disc", False),
+          "e1-outline": skull_only("outline"),
+          "e2-halo": skull_only("halo"),
+          "e3-painted": skull_only("painted")},
     "3": {"c1-thin": plate2("fit", PLATE, 1.0),
           "d1-blue": plate3("disc", False),
           "d2-blue-square": plate3("square", False),
@@ -396,10 +441,10 @@ def strips(src, draw, out):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
-    if len(args) != 2 or opts.get("round", "3") not in ROUNDS:
+    if len(args) != 2 or opts.get("round", "4") not in ROUNDS:
         sys.exit(__doc__)
     shots, outdir = args
-    directions = ROUNDS[opts.get("round", "3")]
+    directions = ROUNDS[opts.get("round", "4")]
     os.makedirs(outdir, exist_ok=True)
     pins = {}
     for name, crop in FIND.items():
