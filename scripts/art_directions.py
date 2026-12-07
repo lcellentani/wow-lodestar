@@ -12,9 +12,10 @@ Round 1: the three first directions (A coin, B ink skull, C quiet plate). Round 
 refinements of C after the user picked it. Round 3 (default): C1 on a dark blue plate, a rounded
 square, and the inverse (color in the plate). Round 4 (default): the skull alone (outline,
 halo, painted), D1 as the reference. Round 5: E3 with three new skull shapes.
-Round 6 (default): S2's head on today's square jaw.
+Round 6: S2's head on today's square jaw.
+Round 7 (default): T1 with wider tooth gaps and a rounder dome.
 
-Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2|3|4|5|6]
+Usage: python scripts/art_directions.py <screenshots/p65> <outdir> [--round=1|2|3|4|5|6|7]
 """
 import json
 import math
@@ -441,6 +442,27 @@ def t_shape(nose_on, wide):
     return parts
 
 
+# Round 7 (2026-12-07): T1 tweaked by the user: more space between the tooth gaps, and an
+# exaggerated round dome so the outline reads as a skull, not a drop.
+
+def u_shape(rx, ry, cy, cheek, jaw_half, gap_x):
+    def parts(x, y):
+        u, v = (x - 0.5) * 2, (y - 0.5) * 2
+        head = smin(ellipse(u, v, 0, cy, rx, ry), rbox(u, v, 0, 0.2, cheek, 0.26, 0.2), 0.2)
+        # Smooth cut: a hard one leaves spikes where a big dome meets the temples.
+        head = -smin(-head, ellipse(abs(u), v, max(0.98, rx) + (cheek - 0.68), 0.08, 0.24, 0.2), 0.12)
+        jaw = rbox(u, v, 0, 0.66, jaw_half, 0.24, 0.08)
+        d = smin(head, jaw, 0.1)
+        if d > 0:
+            return False, False
+        au = abs(u)
+        brow = -0.2 + 0.2 * (1 - au / 0.62)
+        eyes = ellipse(au, v, 0.35, 0.05, 0.26, 0.25) <= 0 and v >= brow
+        teeth = gaps(u, v, (-gap_x, 0, gap_x), 0.6, 0.9, 0.055)
+        return True, eyes or teeth
+    return parts
+
+
 def solid_of(parts):
     return lambda x, y: parts(x, y)[0]
 
@@ -453,6 +475,9 @@ def body_of(parts):
 
 
 SHAPES = {"today": skull_parts, "s1": s1_soft, "s2": s2_classic, "s3": s3_grim,
+          "u1": u_shape(0.9, 0.76, -0.2, 0.68, 0.5, 0.25),
+          "u2": u_shape(0.98, 0.8, -0.16, 0.68, 0.5, 0.25),
+          "u3": u_shape(0.98, 0.8, -0.16, 0.72, 0.58, 0.29),
           "t1": t_shape(False, False), "t2": t_shape(True, False), "t3": t_shape(False, True)}
 
 
@@ -512,6 +537,11 @@ def shape_sheet(out, names):
 
 ROUNDS = {
     "1": {"a-coin": coin, "b-ink": ink, "c-plate": plate},
+    "7": {"e3-painted": skull_only("painted"),
+          "t1-jaw": skull_only("painted", "t1"),
+          "u1-gaps": skull_only("painted", "u1"),
+          "u2-dome": skull_only("painted", "u2"),
+          "u3-dome-jaw": skull_only("painted", "u3")},
     "6": {"e3-painted": skull_only("painted"),
           "s2-classic": skull_only("painted", "s2"),
           "t1-jaw": skull_only("painted", "t1"),
@@ -578,10 +608,10 @@ def strips(src, draw, out):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
-    if len(args) != 2 or opts.get("round", "6") not in ROUNDS:
+    if len(args) != 2 or opts.get("round", "7") not in ROUNDS:
         sys.exit(__doc__)
     shots, outdir = args
-    directions = ROUNDS[opts.get("round", "6")]
+    directions = ROUNDS[opts.get("round", "7")]
     os.makedirs(outdir, exist_ok=True)
     pins = {}
     for name, crop in FIND.items():
@@ -597,7 +627,7 @@ def main():
             composite(clean[name], pins[name], draw, big).crop(box).save(f"{outdir}/{d}-{key}.png")
     for d, draw in {"today": today, **directions}.items():
         strips(clean["p65-08-small"], draw, f"{outdir}/{d}-strip")
-    shape_sheet(f"{outdir}/shapes.png", opts.get("shapes", "today,s2,t1,t2,t3").split(","))
+    shape_sheet(f"{outdir}/shapes.png", opts.get("shapes", "today,t1,u1,u2,u3").split(","))
     print("wrote", outdir)
 
 
