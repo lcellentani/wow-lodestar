@@ -65,6 +65,12 @@ On those maps the threat pins are the only art Lodestar draws itself (instance m
 
 ## P65: measurements (before any art)
 
+**Done 2026-12-07**; results in `notes/beta-probes.md`, P65. What it means for the directions:
+- At minimum zoom every map pin is drawn at 1.8 screen pixels per UI unit on the user's setup.
+- The visible native icons on the small map: house ~26 px, ring ~22 px, `?` ~34 px. Our disc is ~40 px, the largest.
+- Blizzard's icons keep one size on the maximized map; ours grow (disc 54 px). So each direction also answers: grow with the map or not.
+- The `?` is the nearest native reference: a shaded yellow disc with a dark, slightly irregular outline.
+
 What is needed, each API checked first (`/dump <api> ~= nil`) where not already in `notes/beta-probes.md`:
 
 1. **Native icon sizes:** `C_Texture.GetAtlasInfo` for `Dungeon` and `Raid` (width, height). The atlas names of the city house and the quest `?` are not known yet: found by hovering them with `/fstack` (the user did the same for the faction atlases in P61), then measured the same way.
