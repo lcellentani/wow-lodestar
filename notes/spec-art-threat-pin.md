@@ -72,7 +72,70 @@ What is needed, each API checked first (`/dump <api> ~= nil`) where not already 
 3. **Screen and UI scale:** `GetPhysicalScreenSize`, `UIParent:GetEffectiveScale()`, and the `uiScale` / `useUiScale` CVars, so the screenshots can be cropped at true size.
 4. **Fresh screenshots** for the crops, Lodestar alone, both map sizes: one continent with parchment, green and red/orange zones and a coast (Eastern Kingdoms as in 230335), with at least one ring, one house and one `?` near a pin.
 
-The exact commands (each alone in a code block, at most 255 characters) are written into this section when Claude prepares the run, before the user goes in game. Whether a native pin frame can be reached from a `/run` line (for item 2) is itself part of the probe; the fallback is measuring both pins on a screenshot taken at a known UI scale.
+Whether a native pin frame can be reached from a `/run` line (for item 2) is itself part of the probe; the fallback is measuring both pins on a screenshot taken at a known UI scale.
+
+### The run (prepared 2026-12-07)
+
+**Setup.** Lodestar alone (other addons off, as for every probe). The character stands in an Eastern Kingdoms zone that has neighbors, so the small map shows threat pins. Never zoom the map during the run: the pins grow up to 20% when zoomed, and we want the minimum. Take a screenshot of the chat after each step (or of any error).
+
+How the measuring works: the map keeps its pins in `WorldMapFrame.pinPools`, one pool per template name (Blizzard's `MapCanvasMixin`; reading it from `/run` taints nothing). `WorldMapFrame:EnumeratePinsByTemplate(T)` walks the pins of one template. For each texture of a pin, Claude works out its size in screen pixels afterwards: `width * effective scale * physical screen height / 768` (UI units are based on a 768-pixel-high screen). This keeps the lines in game short.
+
+**1. Do the APIs exist?** Out of the map. Expected: five `true`.
+
+```
+/dump WorldMapFrame.pinPools ~= nil, WorldMapFrame.EnumeratePinsByTemplate ~= nil, GetPhysicalScreenSize ~= nil, GetCVar ~= nil, UIParent.GetEffectiveScale ~= nil
+```
+
+If either of the first two is `false`, skip steps 4, 6 and 7 below. The fallback is measuring on the screenshots of step 8, using the scale from step 2.
+
+**2. Screen and UI scale** (item 3). Expected: two numbers (for example `2560 1440`), then the effective scale, the scale, and the two CVars as strings.
+
+```
+/dump GetPhysicalScreenSize()
+```
+
+```
+/dump UIParent:GetEffectiveScale(), UIParent:GetScale(), GetCVar("uiScale"), GetCVar("useUiScale")
+```
+
+**3. The Dungeon and Raid atlases** (item 1). Expected: a table each, with `width`, `height`, `file` and the tex coords, as in P61.
+
+```
+/dump C_Texture.GetAtlasInfo("Dungeon")
+```
+
+```
+/dump C_Texture.GetAtlasInfo("Raid")
+```
+
+**4. Which pins are on the map.** Open the small map on Eastern Kingdoms, press Enter to type with the map open, and run the line below. Expected: one line per template, with how many pins of that template are shown. Ours are `LodestarThreatPinTemplate` and `LodestarInstancePinTemplate`. The city houses and the quest `?` are among the others.
+
+```
+/run for t,pool in pairs(WorldMapFrame.pinPools) do local n=0 for _ in pool:EnumerateActive() do n=n+1 end print(t,n) end
+```
+
+**5. Which template is the house, which the `?`.** Run `/fstack`, hover a city house (Stormwind is fine), then a quest `?`, and take a screenshot of each. The frame names show which template each one uses. Pressing Ctrl while `/fstack` is on may also show the texture or atlas name; include it in the screenshot if it does. Run `/fstack` again to turn it off.
+
+**6. Measure each template, small map.** Two lines per template. In each, replace `X` with a template name from step 4, keeping the quotes. Run both for `LodestarThreatPinTemplate`, `LodestarInstancePinTemplate`, the house's template and the `?`'s template. Each line reads only the first pin of that template. Claude turns the sizes into screen pixels using the screen height from step 2.
+
+Sizes: one line per texture of the pin, with its name, width, height (UI units) and effective scale.
+
+```
+/run for p in WorldMapFrame:EnumeratePinsByTemplate("X") do for _,r in ipairs({p:GetRegions()}) do print(r:GetDebugName(),r:GetWidth(),r:GetHeight(),r:GetEffectiveScale()) end break end
+```
+
+Names: the pin's map position (0-1, to tell which house or `?` it is), then each texture's name and atlas. `nil` means a file texture (ours) or a text.
+
+```
+/run for p in WorldMapFrame:EnumeratePinsByTemplate("X") do print(p.normalizedX,p.normalizedY) for _,r in ipairs({p:GetRegions()}) do print(r:GetDebugName(),r.GetAtlas and r:GetAtlas()) end break end
+```
+
+- If a line errors on `GetDebugName`, `GetEffectiveScale` or `GetRegions`, send a screenshot of the error. Claude then gives a shorter line without that call.
+- If the textures sit on a child frame rather than on the pin itself (the house or the `?` print no texture), say so. Claude then gives a variant that looks one level down.
+
+**7. The same on the maximized map.** Maximize the map. Run both lines of step 6 again with `LodestarThreatPinLargeTemplate` (the large pins), `LodestarInstancePinTemplate`, the house's template and the `?`'s template. If step 4 shows new templates on the maximized map, run step 4 again first.
+
+**8. Screenshots for the crops** (item 4). Close the chat and take one screenshot of Eastern Kingdoms on the small map and one on the maximized map, not zoomed. Each should show parchment, green, orange and red zones, a coast, and at least one ring, one house and one `?` near a threat pin, as in 230335. The screenshots go into `screenshots/` as usual. The results are written into `notes/beta-probes.md` as P65.
 
 ## Open questions
 
