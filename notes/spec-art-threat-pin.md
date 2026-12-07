@@ -1,6 +1,6 @@
 # Art pass 1: the threat pin, and the art skill it teaches
 
-Status: Draft 2026-12-03, waiting for the user's approval; from a brainstorm the same day. Approach B chosen by the user (below); reviewed by a builder check, three answers folded in. Probe numbers reserved: **P65** (measurements, before any art) and **P66** (the chosen pin in game).
+Status: Approved 2026-12-07 (drafted 2026-12-03 from a brainstorm the same day). Approach B chosen by the user (below); reviewed by a builder check, three answers folded in; the last open question answered 2026-12-07. Probe numbers reserved: **P65** (measurements, before any art) and **P66** (the chosen pin in game).
 Design doc reference: "Difficulty colors" (the fit color), "ThreatOverlay" (Module specs), "Two map sizes, two questions" (Feature set). Inputs from the user: `notes/lodestar-art-probes-handoff.md` and `notes/lodestar-art.skill` (the first draft of the `lodestar-art` skill, written in a desktop chat from about 21 screenshots).
 
 ## Why
@@ -60,7 +60,7 @@ On those maps the threat pins are the only art Lodestar draws itself (instance m
 3. **Refine** the chosen direction on the same page until the user approves it.
 4. **Build.** Textures into `Media/`, `Pins.xml` if the layers change, the user's `Pins.lua` changes if any; `scripts/check.ps1` and `scripts/check-package.ps1` pass.
 5. **P66, in game** (checklist written once the direction is chosen): both map sizes, all five colors reachable on one character (or with `/ls reveal` and levels shown by neighbors), the backgrounds in goal 2, next to rings and houses, `/reload` and level-up recolor, no errors.
-6. **The skill.** Claude rewrites `lodestar-art` from this pass: the measured values (marked measured or estimated), the rules that decided the pick, the checks that ran (alpha rules matching what was approved, palette, readability on light and dark crops), and the in-context page as the standard way to show options. Where it lives (this repo's `.claude/skills/`, the user's plugin marketplace repo, or the claude.ai upload the draft came from) is asked then; the draft files in `notes/` are retired.
+6. **The skill.** Claude rewrites `lodestar-art` from this pass: the measured values (marked measured or estimated), the rules that decided the pick, the checks that ran (alpha rules matching what was approved, palette, readability on light and dark crops), and the in-context page as the standard way to show options. It lives in this repo, `.claude/skills/lodestar-art/` (decided 2026-12-07), together with what it grows into: the style bible (map pins first) and the measured values as reference files beside `SKILL.md`. The tooling it points to stays where it is (`scripts/`, the git-ignored `art/`). `.claude` goes into the `.pkgmeta` ignore list in the same commit, so it never reaches the release zip (`scripts/check-package.ps1` would fail on it anyway). The draft files in `notes/` are retired.
 7. **Docs.** Design doc ("Difficulty colors" if the palette changed, ThreatOverlay look), CLAUDE.md status, this spec Done.
 
 ## P65: measurements (before any art)
@@ -76,4 +76,4 @@ The exact commands (each alone in a code block, at most 255 characters) are writ
 
 ## Open questions
 
-- [ ] Where the finished skill lives (step 6). Asked after the pin is approved.
+- [x] Where the finished skill lives (step 6): in this repo, `.claude/skills/lodestar-art/`, with the style bible and later art references beside it (the user, 2026-12-07).
