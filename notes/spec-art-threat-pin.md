@@ -160,6 +160,8 @@ Lessons for step 6: a face that tapers reads as a drop or a bulb; details under 
 
 ## P66: the new pin in game
 
+**Done 2026-12-08**: checks 1-8 pass (record in `notes/beta-probes.md`, P66); 9, the level-up recolor, waits for a ding in play.
+
 **Setup.** Lodestar alone. **Restart the client** (new texture files are not seen by `/reload`). A character in an Eastern Kingdoms zone with neighbors. Screenshot of each step; of any error at once.
 
 1. **Loads.** Log in. Expected: no Lua error, no green squares (a green square = a texture path the game cannot find).

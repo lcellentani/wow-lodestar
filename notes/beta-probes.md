@@ -1972,6 +1972,21 @@ Commands in `notes/spec-art-threat-pin.md`, "P65: measurements". Run 2026-12-07,
 - 7 passes (maximized map; `p65-07`): effective scale still 0.64. `LodestarThreatPinLargeTemplate`: `ShadowDisc` 64, `DiscEdge` 30 (54 px), `Disc` 24, `Skull` 20 (36 px). `AreaPOIPinTemplate` and `QuestPinTemplate` report the same sizes as on the small map: Blizzard's icons keep one size while the map art grows. Our pins grow by choice (disc 22 to 30, ring 24 to 32), so on the maximized map our disc is about 1.6 times the `?` and twice the house. `LodestarInstancePinTemplate` not run (its size is set in `Modules/Instances.lua`).
 - 8 passes (`p65-08-small`, `p65-08-maxi`, and `-clean` versions taken after `/ls toggle ThreatOverlay` and `/ls toggle ZoneLabels`, both turned back on): full 3840x2160, not zoomed, Letter to Stormpike selected. The maximized shot shows all five fit colors. The clean shots differ from the others only where the skulls were, so the backgrounds line up for compositing.
 
+### P66: the new threat pin in game (art pass 1)
+
+Checklist in `notes/spec-art-threat-pin.md`, "P66: the new pin in game"; textures and `Pins.xml` from `a277ac7`, `Pins.lua` from `60ef815`. Run 2026-12-08, live, Alliance level 35 in Stranglethorn Vale, fullscreen 3840x2160, client restarted. **Questie and the user's other addons loaded** (art checks only; nothing here needs Lodestar alone, and no error appeared). Screenshots in `screenshots/p66/`: small map Eastern Kingdoms, maximized Eastern Kingdoms and Kalimdor, each also fully zoomed after a `/reload` (`-zoomed`). Measured on crops at true size, 2-3x.
+
+- 1 passes: painted skulls load, no missing-texture squares, no Lua error in the chat.
+- 2 passes: small map skull about 27 px wide (15 UI units at 1.8 px), between the ring and the `?`, on the same points as before.
+- 3 passes: all five fit colors seen (grey, yellow, orange, red on Eastern Kingdoms; green in central Kalimdor and, after the zoomed shots, in Eastern Kingdoms), each reading as its color and matching the approved mockup. Orange is the lightest (peach), as on the mockup.
+- 4 passes: maximized map skull about 31 px (17 UI units), same look.
+- 5 passes: found at a glance on yellow, green and orange zones and over the continent lettering; red stops the eye on the small map even among Questie's icons; the ink outline keeps orange readable on orange zones.
+- 6 passes: fully zoomed, the skulls grow to about 37 px (the 1.2 limit) and stay clean: a little softer, no stair steps, no fringe around the outline or the shadow.
+- 7 passes: the user's verdict (goal 1): next to the rings, houses and quest icons the skulls belong to the same map.
+- 8 passes: after `/reload` the same pins and colors, no error.
+- 9 pending: level-up recolor, in play (as P54/P58/P62 check 9).
+- Seen, for the placement pass: on the maximized Eastern Kingdoms map a red and a yellow skull sit on Questie icons (Questie's, not Lodestar's markers).
+
 ### P67: the skull raid marker as a style reference (art pass 1)
 
 Asked by the user in round 8 of the threat pin art pass (`notes/spec-art-threat-pin.md`): get the pin closer to the game's skull raid marker. Run 2026-12-07, live, out of combat, map closed; screenshot `screenshots/p67/p67-skull-icon.png`. Lines (APIs from P46, P61, P65):
