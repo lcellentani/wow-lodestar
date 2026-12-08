@@ -1,17 +1,12 @@
 local addonName, ns = ...
 
-local PLATE_R, PLATE_G, PLATE_B = 0.1, 0.08, 0.05
-
 LodestarThreatPinMixin = CreateFromMixins(MapCanvasPinMixin)
 
 function LodestarThreatPinMixin:OnAcquired(min, max, x, y)
   local fit = ns.Logic.FitLevel(UnitLevel("player"), min, max)
   local color = GetQuestDifficultyColor(fit)
 
-  self.DiscEdge:SetVertexColor(color.r, color.g, color.b)
-  self.Skull:SetVertexColor(color.r, color.g, color.b)
-  self.Disc:SetVertexColor(PLATE_R, PLATE_G, PLATE_B)
-  self.ShadowDisc:SetVertexColor(0, 0, 0)
+  self.Tint:SetVertexColor(color.r, color.g, color.b)
 
   self:SetPosition(x, y)
   self:SetScalingLimits(1, 1.0, 1.2)
