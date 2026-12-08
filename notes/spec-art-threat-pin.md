@@ -154,7 +154,23 @@ Approved by the user after 12 rounds on the artifact page "Threat Pin Directions
 - **Depth:** painted planes (light from the top left) plus the marker's bands at 80%: shadow under the brow and around the orbits, under the cheekbones and beside the nose; light on the cheekbone ridges, the brow and the dome.
 - **Edge:** a 1 px warm ink outline (0.16, 0.11, 0.06), dark but not black, and a soft drop shadow (2 px blur, 60%, 1.5 px down). The eye, nose and teeth holes are near black (0.05, 0.04, 0.03).
 
+**Built 2026-12-08 (step 4).** `scripts/make_marker_art.py` exports `Media/threat-bone-<size>.tga` (pre-colored, never tinted) and `Media/threat-tint-<size>.tga` (white, alpha = the fit color's share), 64x64, one texture pixel per screen pixel at P65's scale; recombined in the five client colors they match the approved drawing within 1.9/255. `Pins.xml`: two layers, `Bone` (ARTWORK) and `Tint` (OVERLAY), 35.556 UI units (64 / 1.8). `Pins.lua` (the user): one `self.Tint:SetVertexColor` from `GetQuestDifficultyColor`.
+
 Lessons for step 6: a face that tapers reads as a drop or a bulb; details under about 2 px are noise; the mouth carries the character; a white or bone skull keeps the "skull idea", while color needs area; native icons are painted objects with thin outlines and no plates; measure references in game (P67) rather than from memory; ask for a marked screenshot when a shape request is ambiguous.
+
+## P66: the new pin in game
+
+**Setup.** Lodestar alone. **Restart the client** (new texture files are not seen by `/reload`). A character in an Eastern Kingdoms zone with neighbors. Screenshot of each step; of any error at once.
+
+1. **Loads.** Log in. Expected: no Lua error, no green squares (a green square = a texture path the game cannot find).
+2. **Small map, minimum zoom.** Open it on Eastern Kingdoms. Expected: painted skulls, no disc; about the size between an instance ring and a quest `?`; centered on the same points as before. Screenshot like P65 step 8 (the same view if you can), for a side-by-side with the mockup.
+3. **Colors.** Expected: every fit color you can see reads as its color (grey mid grey, green, yellow, orange, red), the same as on the mockup page. For colors your character cannot see on the small map, use `/ls reveal` and the maximized map (step 4); note which of the five you saw.
+4. **Maximized map.** Maximize, not zoomed. Expected: slightly bigger skulls (17 vs 15 units), same look. Screenshot showing parchment, green, orange/red zones and a coast.
+5. **Backgrounds** (goal 2). On the screenshots of 2 and 4: each skull is found at a glance on parchment, colored zones, coast and sea; a red one stops the eye on the small map.
+6. **Zoomed in.** Zoom the map fully in (both sizes). Expected: the skulls grow up to 20% and stay clean: no hard pixel steps, no dark or light fringe around the outline.
+7. **Next to native icons.** Expected: a skull near a ring, a house and a `?` looks like it belongs to the same map (goal 1, your judgment).
+8. **`/reload`.** Expected: the same pins, same colors, no error.
+9. **Level-up recolor** (when it happens in play): with the small map open at the ding, a pin whose fit changes takes its new color. May stay pending, as for P54/P58/P62 check 9.
 
 ## Open questions
 

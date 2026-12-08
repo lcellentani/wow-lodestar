@@ -717,7 +717,9 @@ def depth_bands(u, v):
     return dark, bright
 
 
-def depth_style(strength, zoom=1):
+def depth_style(strength, zoom=1, box=None):
+    """box: the tile's side in px (default: the skull plus room for the shadow); the
+    texture export (scripts/make_marker_art.py) asks for 64, centered as in game."""
     parts = SHAPES["rf1"]
     body_fn, solid_fn = body_of(parts), solid_of(parts)
     ss = SS if zoom == 1 else 2
@@ -725,9 +727,10 @@ def depth_style(strength, zoom=1):
     def draw(fit, big):
         s = (17 if big else 15) * UI * zoom
         pad = 6 * zoom
+        if box:     # an even canvas, so the skull's center lands on the texture's center
+            pad = (2 * math.ceil((s + 2 * pad) / 2) - s) / 2
         n = s + 2 * pad
-        box = round(n + 16 * zoom)
-        p = Pin(box)
+        p = Pin(box or round(n + 16 * zoom))
         key = ("h", s, ss)
         body_big = cached(key + ("body",), lambda: mask(placed(body_fn, pad, pad, s, s, n), n, ss=ss))
         solid_big = cached(key + ("solid",), lambda: mask(placed(solid_fn, pad, pad, s, s, n), n, ss=ss))
@@ -765,10 +768,10 @@ def depth_style(strength, zoom=1):
         # wider value range: the dark end goes down to 45% of the light, warmed toward tan.
         deep = mix(tuple(c * 0.45 for c in light), BONE_DEEP, 0.3)
         dark = mix(mix(BONE_SHADOW, CLIENT[fit], k), deep, strength)
-        p.layer(shadow(line, box, 2.0 * zoom, 0.6), (0, 0, 0), dy=1.5 * zoom)
+        p.layer(shadow(line, p.box, 2.0 * zoom, 0.6), (0, 0, 0), dy=1.5 * zoom)
         p.layer(line, INK)
         p.layer(solid, (0.05, 0.04, 0.03))
-        p.im.alpha_composite(paint(body, tone(out, dark, light), box))
+        p.im.alpha_composite(paint(body, tone(out, dark, light), p.box))
         return p.im
     return draw
 

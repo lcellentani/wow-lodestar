@@ -1,43 +1,28 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-  <!-- Threat pin (notes/spec-5.5-pin-rework.md, tab removed in notes/spec-5.7-skull-pins-tooltip.md),
-       one template per map size, both with LodestarThreatPinMixin (Pins.lua). A skull on a
-       disc, centered on the zone's point; the level range shows in LodestarTooltip instead.
-       The edge is fit colored; the dark plate inside it is one edge width smaller on every
-       side, which leaves the outline. The shadow is tinted black and carries its own opacity.
-       Layers are in drawing order: BACKGROUND shadow, BORDER edge, ARTWORK plate, OVERLAY skull. -->
+  <!-- Threat pin (notes/spec-art-threat-pin.md, "The approved pin"), one template per map
+       size, both with LodestarThreatPinMixin (Pins.lua): a painted skull of stained bone,
+       centered on the zone's point; the level range shows in LodestarTooltip instead.
+       Two layers (scripts/make_marker_art.py): Bone is pre-colored and never tinted
+       (outline, shadow, holes, the bone's untinted part); Tint above it is white, its alpha
+       the fit color's share, tinted with the fit color. Each texture is 64x64, one texture
+       pixel per screen pixel at 1.8 px per UI unit (P65): 64 / 1.8 = 35.556 UI units. -->
 
-  <!-- Small map: disc 22, edge 2, skull 14. -->
+  <!-- Small map: skull 15 UI units (27 px at P65's scale). -->
   <Frame name="LodestarThreatPinTemplate" mixin="LodestarThreatPinMixin"
          enableMouse="false" virtual="true">
     <Size x="1" y="1"/>
     <Layers>
-      <Layer level="BACKGROUND">
-        <Texture parentKey="ShadowDisc" file="Interface\AddOns\Lodestar\Media\threat-shadow-disc-small">
-          <Size x="64" y="64"/>
-          <Anchors>
-            <Anchor point="CENTER" y="-1.5"/>
-          </Anchors>
-        </Texture>
-      </Layer>
-      <Layer level="BORDER">
-        <Texture parentKey="DiscEdge" file="Interface\AddOns\Lodestar\Media\threat-disc">
-          <Size x="22" y="22"/>
-          <Anchors>
-            <Anchor point="CENTER"/>
-          </Anchors>
-        </Texture>
-      </Layer>
       <Layer level="ARTWORK">
-        <Texture parentKey="Disc" file="Interface\AddOns\Lodestar\Media\threat-disc">
-          <Size x="18" y="18"/>
+        <Texture parentKey="Bone" file="Interface\AddOns\Lodestar\Media\threat-bone-small">
+          <Size x="35.556" y="35.556"/>
           <Anchors>
             <Anchor point="CENTER"/>
           </Anchors>
         </Texture>
       </Layer>
       <Layer level="OVERLAY">
-        <Texture parentKey="Skull" file="Interface\AddOns\Lodestar\Media\threat-skull">
-          <Size x="14" y="14"/>
+        <Texture parentKey="Tint" file="Interface\AddOns\Lodestar\Media\threat-tint-small">
+          <Size x="35.556" y="35.556"/>
           <Anchors>
             <Anchor point="CENTER"/>
           </Anchors>
@@ -46,38 +31,22 @@
     </Layers>
   </Frame>
 
-  <!-- Maximized map: disc 30, edge 3, skull 20. -->
+  <!-- Maximized map: skull 17 UI units (31 px at P65's scale). -->
   <Frame name="LodestarThreatPinLargeTemplate" mixin="LodestarThreatPinMixin"
          enableMouse="false" virtual="true">
     <Size x="1" y="1"/>
     <Layers>
-      <Layer level="BACKGROUND">
-        <Texture parentKey="ShadowDisc" file="Interface\AddOns\Lodestar\Media\threat-shadow-disc-large">
-          <Size x="64" y="64"/>
-          <Anchors>
-            <Anchor point="CENTER" y="-1.5"/>
-          </Anchors>
-        </Texture>
-      </Layer>
-      <Layer level="BORDER">
-        <Texture parentKey="DiscEdge" file="Interface\AddOns\Lodestar\Media\threat-disc">
-          <Size x="30" y="30"/>
-          <Anchors>
-            <Anchor point="CENTER"/>
-          </Anchors>
-        </Texture>
-      </Layer>
       <Layer level="ARTWORK">
-        <Texture parentKey="Disc" file="Interface\AddOns\Lodestar\Media\threat-disc">
-          <Size x="24" y="24"/>
+        <Texture parentKey="Bone" file="Interface\AddOns\Lodestar\Media\threat-bone-large">
+          <Size x="35.556" y="35.556"/>
           <Anchors>
             <Anchor point="CENTER"/>
           </Anchors>
         </Texture>
       </Layer>
       <Layer level="OVERLAY">
-        <Texture parentKey="Skull" file="Interface\AddOns\Lodestar\Media\threat-skull">
-          <Size x="20" y="20"/>
+        <Texture parentKey="Tint" file="Interface\AddOns\Lodestar\Media\threat-tint-large">
+          <Size x="35.556" y="35.556"/>
           <Anchors>
             <Anchor point="CENTER"/>
           </Anchors>

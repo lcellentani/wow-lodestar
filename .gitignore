@@ -52,3 +52,6 @@ art/
 
 # Local packager dry runs (tools/packager/release.sh -d -z); see the design doc, "Releasing"
 .release/
+
+# Python bytecode from the tooling in scripts/
+__pycache__/
