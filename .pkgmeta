@@ -16,6 +16,7 @@ ignore:
   - screenshots
   - art
   - CLAUDE.md
+  - .claude
   - .zed
   - .github
   - .luacheckrc
