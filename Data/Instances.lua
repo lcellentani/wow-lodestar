@@ -17,7 +17,7 @@ ns.Instances = {
   { name = "Scarlet Monastery - Library", map = 1420, x = 0.848, y = 0.306, min = 33, max = 41, kind = "dungeon" },  -- Tirisfal Glades; levels P33, entrance approximate
   { name = "Scarlet Monastery - Armory", map = 1420, x = 0.848, y = 0.306, min = 36, max = 44, kind = "dungeon" },  -- Tirisfal Glades; levels P33, entrance approximate
   { name = "Scarlet Monastery - Cathedral", map = 1420, x = 0.848, y = 0.306, min = 38, max = 46, kind = "dungeon" },  -- Tirisfal Glades; levels P33, entrance approximate
-  { name = "Uldaman", map = 1418, x = 0.424, y = 0.186, min = 41, max = 51, kind = "dungeon" },  -- Badlands; levels P33, entrance approximate
+  { name = "Uldaman", map = 1418, x = 0.491, y = 0.135, min = 41, max = 51, kind = "dungeon" },  -- Badlands; levels P33, its meeting stone, 2026-12-15 (P12; the recalled 0.424, 0.186 was off)
   { name = "Sunken Temple", map = 1435, x = 0.696, y = 0.536, min = 50, max = 60, kind = "dungeon" },  -- Swamp of Sorrows; levels P33, entrance approximate
   { name = "Blackrock Depths", map = 1428, x = 0.295, y = 0.380, min = 52, max = 60, kind = "dungeon" },  -- Burning Steppes (Blackrock Mountain); levels P33, entrance approximate
   { name = "Lower Blackrock Spire", map = 1428, x = 0.295, y = 0.380, min = 55, max = 60, kind = "dungeon" },  -- Burning Steppes (Blackrock Mountain); levels P33, entrance approximate
