@@ -415,6 +415,20 @@ function Logic.FormatLevelsLine(min, max, codeFor)
   return "Levels " .. Logic.FormatLevelRange(min, max, codeFor)
 end
 
+function Logic.FormatExploredLine(done, total)
+  if total == nil or total == 0 then
+    return nil
+  end
+
+  local isComplete = done == total
+  local text = "Explored"
+  if not isComplete then
+    text = text .. " " .. done .. "/" .. total
+  end
+
+  return text, isComplete
+end
+
 function Logic.IsCommandRunnable(access, devMode)
   local playerOrHidden = access == "player" or access == "hidden"
   return playerOrHidden or devMode == true
