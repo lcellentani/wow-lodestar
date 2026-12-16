@@ -21,6 +21,9 @@ local KINDS = { zone = true, city = true }
 -- The group finder suggests ranges up to 63, above the level cap (P33).
 local MAX_SUGGESTED_LEVEL = 63
 
+-- The one zone with no Explore achievement (P68).
+local ZEPHRAS_ISLE = 2521
+
 local function isLevel(n)
   return type(n) == "number" and n >= 1 and n <= MAX_SUGGESTED_LEVEL and n == math.floor(n)
 end
@@ -60,6 +63,21 @@ describe("Zones data", function()
     for id, row in pairs(Zones) do
       if row.kind == "city" then
         assert(row.min == nil, id .. ": a city has no range")
+      end
+    end
+  end)
+
+  it("gives every zone but Zephras Isle its own Explore achievement, and no city one", function()
+    local seen = {}
+    for id, row in pairs(Zones) do
+      local achievement = row.achievement
+      if row.kind == "city" or id == ZEPHRAS_ISLE then
+        assert(achievement == nil, id .. ": expected no achievement, got " .. tostring(achievement))
+      else
+        assert(type(achievement) == "number" and achievement > 0 and achievement == math.floor(achievement),
+          id .. ": achievement " .. tostring(achievement))
+        assert(not seen[achievement], id .. ": achievement " .. achievement .. " is also on " .. tostring(seen[achievement]))
+        seen[achievement] = id
       end
     end
   end)

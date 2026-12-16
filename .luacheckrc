@@ -34,6 +34,7 @@ read_globals = {
   "CreateVector2D",          -- P44
   "debugprofilestop",        -- P47
   "InCombatLockdown",        -- P52
+  "GetAchievementNumCriteria", "GetAchievementCriteriaInfo", -- P68
   "C_AddOns",                -- P63 (GetAddOnMetadata; the global GetAddOnMetadata is nil)
 }
 

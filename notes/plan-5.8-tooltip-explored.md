@@ -4,7 +4,7 @@
 |-------|-------|
 | **Spec** | `notes/spec-5.8-tooltip-explored.md` |
 | **Date** | 2026-12-16 |
-| **Status** | Not started (0/4 tasks) |
+| **Status** | In progress (1/4 tasks) |
 
 **Goal:** the zone Tooltip shows how many of a zone's areas this character has explored.
 
@@ -38,12 +38,12 @@ Cases that are easy to miss, and the task that covers each:
 
 **Produces:** `ns.Zones[id].achievement`, a number, or `nil` for cities and Zephras Isle (2521).
 
-- [ ] **Step 1: failing test** in the `Zones data` block: `it("gives every zone but Zephras Isle its own Explore achievement, and no city one", ...)`. Over all rows: a city has `achievement == nil`; row 2521 has `nil`; every other zone has a whole number above 0; no ID appears twice.
-- [ ] **Step 2:** run `.\scripts\check.ps1`. Expected: the new test fails on a missing `achievement`.
-- [ ] **Step 3:** add `achievement = <ID>` to the 43 zone rows, after `kind`, from the P68 list. Add the field to the header comment, with P68 as the source.
-- [ ] **Step 4:** compare every row's ID and zone name with the P68 list by script. Expected: 43 matches.
-- [ ] **Step 5:** add `GetAchievementNumCriteria` and `GetAchievementCriteriaInfo` (P68) to `read_globals`.
-- [ ] **Step 6:** `.\scripts\check.ps1` passes. Commit: `[T4] data(zones): Explore achievement IDs (P68)`.
+- [x] **Step 1: failing test** in the `Zones data` block: `it("gives every zone but Zephras Isle its own Explore achievement, and no city one", ...)`. Over all rows: a city has `achievement == nil`; row 2521 has `nil`; every other zone has a whole number above 0; no ID appears twice.
+- [x] **Step 2:** run `.\scripts\check.ps1`. Expected: the new test fails on a missing `achievement`.
+- [x] **Step 3:** add `achievement = <ID>` to the 43 zone rows, after `kind`, from the P68 list. Add the field to the header comment, with P68 as the source.
+- [x] **Step 4:** compare every row's ID and zone name with the P68 list by script. Expected: 43 matches.
+- [x] **Step 5:** add `GetAchievementNumCriteria` and `GetAchievementCriteriaInfo` (P68) to `read_globals`.
+- [x] **Step 6:** `.\scripts\check.ps1` passes. Commit: `[T4] data(zones): Explore achievement IDs (P68)`.
 
 ### Task 2: `Logic.FormatExploredLine(done, total)` [T2, user]
 
