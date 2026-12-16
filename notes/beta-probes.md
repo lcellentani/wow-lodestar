@@ -78,6 +78,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P65 | map pin sizes and scale (art pass 1) | [x] | 2026-12-07 | live; every map pin has effective scale 0.64 at minimum zoom (1 UI unit = 1.8 px at 3840x2160); Blizzard pins keep one size on both maps; our disc is the largest visible icon |
 | P67 | skull raid marker as a style reference (art pass 1) | [x] | 2026-12-07 | live; `Interface\TargetingFrame\UI-RaidTargetingIcon_8` loads (file ID 137008); bone-white painted skull with a cool violet edge |
 | P68 | zone exploration achievements | [x] | 2026-12-16 | live; per-area criteria with a completed flag (Badlands 8 of 14); an "Explore" achievement for every zone except Zephras Isle; the achievement's completed flag is account-wide, its areas are per character, also when another character finished it: count the areas, ignore the flag |
+| P69 | explored areas in the zone Tooltip | [~] | 2026-12-16 | live; 1 passes, 2, 3 and 5 in part; pending: the level 6 character, Zephras Isle, the count after a discovery, a zone with no instances |
 
 ## Confirmed APIs
 
@@ -2060,3 +2061,14 @@ For showing in the zone Tooltip how much of a zone the character has explored. R
 - Step 7: Tirisfal Glades 3 of 16 (Cold Hearth Manor, Deathknell, Brill).
 - A zone's list can include its city as one area (Stormwind City in Elwynn Forest, Undercity in Tirisfal Glades).
 - Not known yet: whether a flag changes as soon as its area is discovered (a check in `notes/spec-5.8-tooltip-explored.md`).
+
+### P69: explored areas in the zone Tooltip (step 5.8)
+
+Checks from `notes/spec-5.8-tooltip-explored.md`. Run 2026-12-16, live, level 38 Alliance character, maximized Eastern Kingdoms map; screenshots `screenshots/p69/p69-000.png` to `p69-002.png`.
+
+- 1 passes: Badlands reads `Explored 8/14` in white, the same count as P68.
+- 2, first half passes: Elwynn Forest reads `Explored` in green, no numbers. Pending: `Explored 0/12` on the level 6 character.
+- 3, first half passes: Stormwind City has no explored line; name, faction and The Stockade are unchanged. Pending: Zephras Isle.
+- 4 pending, in play: the count goes up after a "Discovered..." message.
+- 5, first half passes: with instances below, the separator sits between the explored line and the instances (Badlands, Elwynn Forest), and in its usual place without the line (Stormwind City). Pending: a zone with no instances.
+- Seen along the way: at its measured position (P12, 2026-12-15) Uldaman's marker sits just above the Badlands threat pin, close to touching it; for the pin placement pass.
