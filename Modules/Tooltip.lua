@@ -1,11 +1,12 @@
 local addonName, ns = ...
 
--- Zone Tooltip (notes/spec-5.7-skull-pins-tooltip.md): on continent maps, small and
--- maximized, LodestarTooltip follows the cursor over zones and cities with the name and
--- faction icon, the level range, the faction and, once the zone was entered, its instances
--- (its city's included). Hidden off the canvas, over sea, while a map pin shows
--- GameTooltip, and when the map closes. Rebuilt only when the hovered map changes, on a
--- level-up and when /ls reveal changes.
+-- Zone Tooltip (notes/spec-5.7-skull-pins-tooltip.md, notes/spec-5.8-tooltip-explored.md):
+-- on continent maps, small and maximized, LodestarTooltip follows the cursor over zones and
+-- cities with the name and faction icon, the level range, the faction, how many of the
+-- zone's areas this character explored and, once the zone was entered, its instances (its
+-- city's included). Hidden off the canvas, over sea, while a map pin shows GameTooltip, and
+-- when the map closes. Rebuilt only when the hovered map changes, on a level-up and when
+-- /ls reveal changes.
 
 -- Faction icon, 20 high; the width keeps the atlas's ratio, 24 wide by 27 high
 -- (P61 check 7). Inline atlas markup takes the height first: |A:<atlas>:<height>:<width>|a.
@@ -29,6 +30,7 @@ local MIN_WIDTH = 160
 -- this alpha (P62, 2026-12-02; 0.95 chosen in game, 0.9 also fine).
 local BG_ALPHA = 0.95
 local GREY = 0.5
+local COMPLETED_GREEN = { r = 0.25, g = 0.75, b = 0.25 }
 
 -- Created once, here; the tick only fills and shows them (P17, P61 check 6).
 local tooltip = CreateFrame("GameTooltip", "LodestarTooltip", UIParent, "GameTooltipTemplate")
@@ -95,6 +97,23 @@ local function AddSeparatorLine(lineCount)
   separator:Show()
 end
 
+-- Explored and total areas of a zone's "Explore" achievement; nil without one. Counts the
+-- areas because the achievement's own completed flag is shared across the account (P68).
+local function CountExplored(achievementID)
+  if achievementID == nil then
+    return nil
+  end
+  local done = 0
+  local total = GetAchievementNumCriteria(achievementID)
+  for i = 1, total do
+    local _, _, completed = GetAchievementCriteriaInfo(achievementID, i)
+    if completed then
+      done = done + 1
+    end
+  end
+  return done, total
+end
+
 local function Build(mapID)
   local row = ns.Zones[mapID]
   local isCity = row ~= nil and row.kind == "city"
@@ -129,13 +148,31 @@ local function Build(mapID)
   end
 
   -- 3. Faction, left out while it is "" (Forever zones not filled in yet) or unknown.
-  local r, g, b = ns.Logic.FactionColor(info.faction)
-  if r ~= nil then
-    tooltip:AddLine(info.faction, r, g, b)
-    lines = lines + 1
+  do
+    local r, g, b = ns.Logic.FactionColor(info.faction)
+    if r ~= nil then
+      tooltip:AddLine(info.faction, r, g, b)
+      lines = lines + 1
+    end
   end
 
-  -- 4. Instances, once the zone (for a city, the zone around it) was entered.
+  -- 4. Areas this character explored; no line for cities and Zephras Isle (P68).
+  if row ~= nil then
+    local done, total = CountExplored(row.achievement)
+    local text, isCompleted = ns.Logic.FormatExploredLine(done, total)
+
+    if text ~= nil then
+      local r, g, b = 1, 1, 1
+      if isCompleted then
+        r, g, b = COMPLETED_GREEN.r, COMPLETED_GREEN.g, COMPLETED_GREEN.b
+      end
+
+      tooltip:AddLine(text, r, g, b)
+      lines = lines + 1
+    end
+  end
+
+  -- 5. Instances, once the zone (for a city, the zone around it) was entered.
   local zoneID = isCity and row.zone or mapID
   if ns.reveal or ns.IsZoneEntered(zoneID) then
     local rows = ns.Logic.InstancesOfZone(ns.Instances, ns.Zones, mapID)
