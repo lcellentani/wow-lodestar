@@ -79,7 +79,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P67 | skull raid marker as a style reference (art pass 1) | [x] | 2026-12-07 | live; `Interface\TargetingFrame\UI-RaidTargetingIcon_8` loads (file ID 137008); bone-white painted skull with a cool violet edge |
 | P68 | zone exploration achievements | [x] | 2026-12-16 | live; per-area criteria with a completed flag (Badlands 8 of 14); an "Explore" achievement for every zone except Zephras Isle; the achievement's completed flag is account-wide, its areas are per character, also when another character finished it: count the areas, ignore the flag |
 | P69 | explored areas in the zone Tooltip | [x] | 2026-12-16 | live; all pass; the count follows a new discovery and is per character |
-| P70 | zones that read as entered without a visit | [x] | 2026-12-16 | live; the fog of war reports one uncovered piece in Elwynn Forest and one in Alterac Mountains on a character who never went there, so The Stockade and City of Dalaran show too early; fix to decide |
+| P70 | zones that read as entered without a visit | [x] | 2026-12-16 | live; the fog of war reports one uncovered piece in Elwynn Forest, Alterac Mountains and Moonglade on a character who never went there, so The Stockade and City of Dalaran show too early; fix to decide |
 
 ## Confirmed APIs
 
@@ -2104,4 +2104,18 @@ Result (2026-12-16, live, level 6 Horde character; screenshot `screenshots/p69/p
 - So P44's "entered a zone = any explored piece" does not hold everywhere: it was checked only against Tanaris. Lodestar's code does what its rule says; the rule is wrong for these zones.
 - An unexplored zone returns `nil`, not an empty table (left open in P44 and P59).
 - The "Explore" achievement's areas are right here: Elwynn Forest reads 0 of 12 (P68, P69).
-- Not known: why these two pieces are uncovered, and whether other zones have one.
+- Every map from 1411 to 1458 with an uncovered piece, on the same character (`p69-009.png`):
+
+```
+/run for m=1411,1458 do local t=C_MapExplorationInfo.GetExploredMapTextures(m) if t and #t>0 then print(m,#t) end end
+```
+
+```
+1416 1
+1420 5
+1429 1
+1450 1
+```
+
+- Tirisfal Glades (1420) is where the character plays. Moonglade (1450) is a third zone like Elwynn Forest and Alterac Mountains; it holds no instance, so nothing shows too early there. The Forever zones (2482, 2521, 2548, 2652) are outside this range and not checked.
+- Not known: why these pieces are uncovered.
