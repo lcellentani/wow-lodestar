@@ -1,6 +1,6 @@
 # Fix: zones that read as entered without a visit
 
-Status: approved by the user, 2026-12-16; built by Claude [T4] at the user's request. In-game checks (P71) pending.
+Status: approved by the user, 2026-12-16; built by Claude [T4] at the user's request. Done 2026-12-16, all checks passed (P71).
 Evidence: P70 (the bug), P68-P69 (explored areas are per character and follow discoveries).
 
 ## Problem

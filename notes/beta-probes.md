@@ -80,7 +80,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P68 | zone exploration achievements | [x] | 2026-12-16 | live; per-area criteria with a completed flag (Badlands 8 of 14); an "Explore" achievement for every zone except Zephras Isle; the achievement's completed flag is account-wide, its areas are per character, also when another character finished it: count the areas, ignore the flag |
 | P69 | explored areas in the zone Tooltip | [x] | 2026-12-16 | live; all pass; the count follows a new discovery and is per character |
 | P70 | zones that read as entered without a visit | [x] | 2026-12-16 | live; the fog of war reports one uncovered piece in Elwynn Forest, Alterac Mountains and Moonglade on a character who never went there, so The Stockade and City of Dalaran show too early; fixed in `notes/spec-fix-zone-entered.md` |
-| P71 | the zone-entered fix in game | [~] | 2026-12-16 | live; markers right on both characters (1, 3 for the markers, 5); the Tooltips (2, 3) and `/ls reveal` (4) not seen yet |
+| P71 | the zone-entered fix in game | [x] | 2026-12-16 | live; all pass on both characters |
 
 ## Confirmed APIs
 
@@ -2129,4 +2129,4 @@ Checks from `notes/spec-fix-zone-entered.md`. Run 2026-12-16, live, both contine
 - 3, markers pass: on the level 38 character Eastern Kingdoms has the same ten visible markers as before the fix (`p69-001.png`), The Stockade and City of Dalaran included (Hall of Thanes sits under the player arrow in both). Kalimdor has five: Blackfathom Deeps, Maraudon, Wailing Caverns, Razorfen Kraul, Razorfen Downs (no earlier screenshot to compare).
 - 5 passes: all eight maps draw, with no error shown.
 - Also settles P60's city rule: The Stockade, Hall of Thanes and Ragefire Chasm stay hidden on the continent map for a character who never entered their zones.
-- Not seen yet: 2 and the Tooltip half of 3 (no Tooltip in the screenshots), 4 (`/ls reveal`).
+- 2, the Tooltip half of 3, and 4 pass (confirmed by the user, no screenshots): no instances listed for Elwynn Forest and Stormwind City on the level 6 character, five for Tirisfal Glades; Badlands still shows its count and Uldaman on the level 38 one; `/ls reveal` shows every entrance.
