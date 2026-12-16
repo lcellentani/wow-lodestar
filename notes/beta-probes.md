@@ -77,7 +77,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P64 | zone PvP status API | [x] | 2026-12-02 | live; `GetZonePVPInfo` is nil; `C_PvP.GetZonePVPInfo` returns `friendly, false, Alliance` in Stormwind but nothing in open-world zones (Burning Steppes, Redridge): not usable for `faction` |
 | P65 | map pin sizes and scale (art pass 1) | [x] | 2026-12-07 | live; every map pin has effective scale 0.64 at minimum zoom (1 UI unit = 1.8 px at 3840x2160); Blizzard pins keep one size on both maps; our disc is the largest visible icon |
 | P67 | skull raid marker as a style reference (art pass 1) | [x] | 2026-12-07 | live; `Interface\TargetingFrame\UI-RaidTargetingIcon_8` loads (file ID 137008); bone-white painted skull with a cool violet edge |
-| P68 | zone exploration achievements | [~] | 2026-12-16 | live; per-area criteria with a completed flag (Badlands 8 of 14); an "Explore" achievement for every zone except Zephras Isle; the achievement's completed flag is account-wide, the areas of an unfinished one are per character; areas of one finished by another character: pending (5-7) |
+| P68 | zone exploration achievements | [x] | 2026-12-16 | live; per-area criteria with a completed flag (Badlands 8 of 14); an "Explore" achievement for every zone except Zephras Isle; the achievement's completed flag is account-wide, its areas are per character, also when another character finished it: count the areas, ignore the flag |
 
 ## Confirmed APIs
 
@@ -2008,7 +2008,7 @@ Asked by the user in round 8 of the threat pin art pass (`notes/spec-art-threat-
 
 ### P68: zone exploration achievements (Tooltip exploration line)
 
-For showing in the zone Tooltip how much of a zone the character has explored. Run 2026-12-16, live, on a level 38 Alliance character in Ironforge (`screenshots/p68/p68-000.png`, `p68-001.png`) and a level 6 Horde character in Tirisfal Glades (`p68-002.png`, `p68-003.png`).
+For showing in the zone Tooltip how much of a zone the character has explored. Run 2026-12-16, live, on a level 38 Alliance character in Ironforge (`screenshots/p68/p68-000.png`, `p68-001.png`) and a level 6 Horde character in Tirisfal Glades (`p68-002.png`, `p68-003.png`, `p68-004.png`).
 
 1. Functions exist:
 
@@ -2030,19 +2030,19 @@ For showing in the zone Tooltip how much of a zone the character has explored. R
 
 4. Steps 1-3 on the level 6 character, who has never been to Badlands.
 
-5. **Pending.** On the level 6 character, the areas of a zone only the other character finished (776 = Elwynn Forest):
+5. On the level 6 character, the areas of a zone only the other character finished (776 = Elwynn Forest):
 
 ```
 /run local a=776 for i=1,GetAchievementNumCriteria(a) do local n,_,d=GetAchievementCriteriaInfo(a,i) print(i,n,d) end
 ```
 
-6. **Pending.** On the level 6 character, who earned it (expected from the annotations: `wasEarnedByMe`, `earnedBy`, `isStatistic`):
+6. On the level 6 character, who earned it (expected from the annotations: `wasEarnedByMe`, `earnedBy`, `isStatistic`):
 
 ```
 /dump select(13, GetAchievementInfo(776))
 ```
 
-7. **Pending.** On the level 6 character, a zone it is exploring (768 = Tirisfal Glades):
+7. On the level 6 character, a zone it is exploring (768 = Tirisfal Glades):
 
 ```
 /run local a=768 for i=1,GetAchievementNumCriteria(a) do local n,_,d=GetAchievementCriteriaInfo(a,i) print(i,n,d) end
@@ -2055,4 +2055,8 @@ For showing in the zone Tooltip how much of a zone the character has explored. R
 - Not completed, Kalimdor: Ashenvale 845, Azshara 852, The Barrens 750, Darkshore 844, Desolace 848, Durotar 728, Dustwallow Marsh 850, Felwood 853, Feralas 849, Moonglade 855, Mount Hyjal 62356, Mulgore 736, Shen'dralas 63684, Silithus 856, Stonetalon Mountains 847, Tanaris 851, Teldrassil 842, Thousand Needles 846, Un'Goro Crater 854, Winterspring 857.
 - Step 3: 14 named areas, 8 completed. The Maker's Terrace, where this character stood on 2026-12-15 (P12), reads `true`.
 - Step 4: the list of achievements reads the same on both characters, with the same eight zones completed, so the achievement's completed flag is account-wide. The 14 Badlands areas all read `false` on the level 6 character (8 `true` on the other), so the areas of an unfinished achievement are per character.
-- Not known yet: what the areas read once another character has finished the achievement (5-7), and whether a flag changes as soon as its area is discovered.
+- Step 5: all 12 Elwynn Forest areas read `false` on the level 6 character, although the achievement reads completed. The areas are per character in every case seen, so counting them is right and the achievement's completed flag must not be used.
+- Step 6: `false`, the first name of the character who earned it, `false`: matches `wasEarnedByMe`, `earnedBy`, `isStatistic`. Not needed for the count.
+- Step 7: Tirisfal Glades 3 of 16 (Cold Hearth Manor, Deathknell, Brill).
+- A zone's list can include its city as one area (Stormwind City in Elwynn Forest, Undercity in Tirisfal Glades).
+- Not known yet: whether a flag changes as soon as its area is discovered (a check in `notes/spec-5.8-tooltip-explored.md`).
