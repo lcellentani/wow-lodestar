@@ -79,7 +79,8 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P67 | skull raid marker as a style reference (art pass 1) | [x] | 2026-12-07 | live; `Interface\TargetingFrame\UI-RaidTargetingIcon_8` loads (file ID 137008); bone-white painted skull with a cool violet edge |
 | P68 | zone exploration achievements | [x] | 2026-12-16 | live; per-area criteria with a completed flag (Badlands 8 of 14); an "Explore" achievement for every zone except Zephras Isle; the achievement's completed flag is account-wide, its areas are per character, also when another character finished it: count the areas, ignore the flag |
 | P69 | explored areas in the zone Tooltip | [x] | 2026-12-16 | live; all pass; the count follows a new discovery and is per character |
-| P70 | zones that read as entered without a visit | [x] | 2026-12-16 | live; the fog of war reports one uncovered piece in Elwynn Forest, Alterac Mountains and Moonglade on a character who never went there, so The Stockade and City of Dalaran show too early; fix to decide |
+| P70 | zones that read as entered without a visit | [x] | 2026-12-16 | live; the fog of war reports one uncovered piece in Elwynn Forest, Alterac Mountains and Moonglade on a character who never went there, so The Stockade and City of Dalaran show too early; fixed in `notes/spec-fix-zone-entered.md` |
+| P71 | the zone-entered fix in game | [ ] | | checks in `notes/spec-fix-zone-entered.md` |
 
 ## Confirmed APIs
 

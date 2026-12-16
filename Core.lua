@@ -39,13 +39,32 @@ function ns.GetZoneInfo(mapID)
   return ns.Logic.MergeZoneInfo(row, override, clientMin, clientMax)
 end
 
--- True once the character has entered the zone: the fog of war has lifted somewhere on it
--- (P44). Only a result with entries counts: P44 and P59 showed an empty result without
--- telling whether it was nil or an empty table. Used for city entrances (Instances) and
--- the zone Tooltip's instance list.
+-- Explored and total areas of a zone's "Explore" achievement; nil without one. Counts the
+-- areas because the achievement's own completed flag is shared across the account (P68).
+function ns.CountExplored(zoneID)
+  local row = ns.Zones[zoneID]
+  local achievementID = row and row.achievement
+  if achievementID == nil then
+    return nil
+  end
+  local done = 0
+  local total = GetAchievementNumCriteria(achievementID)
+  for i = 1, total do
+    local _, _, completed = GetAchievementCriteriaInfo(achievementID, i)
+    if completed then
+      done = done + 1
+    end
+  end
+  return done, total
+end
+
+-- True once the character has explored an area of the zone; for a zone with no achievement
+-- (Zephras Isle), once the fog of war has lifted somewhere on it (nil when nowhere, P70).
+-- Used for entrances (Instances) and the zone Tooltip's instance list.
 function ns.IsZoneEntered(zoneID)
+  local done, total = ns.CountExplored(zoneID)
   local textures = C_MapExplorationInfo.GetExploredMapTextures(zoneID)
-  return textures ~= nil and #textures > 0
+  return ns.Logic.IsZoneEntered(done, total, textures and #textures or 0)
 end
 
 function ns.GetZoneRect(zoneID, mapID)

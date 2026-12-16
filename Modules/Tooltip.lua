@@ -97,23 +97,6 @@ local function AddSeparatorLine(lineCount)
   separator:Show()
 end
 
--- Explored and total areas of a zone's "Explore" achievement; nil without one. Counts the
--- areas because the achievement's own completed flag is shared across the account (P68).
-local function CountExplored(achievementID)
-  if achievementID == nil then
-    return nil
-  end
-  local done = 0
-  local total = GetAchievementNumCriteria(achievementID)
-  for i = 1, total do
-    local _, _, completed = GetAchievementCriteriaInfo(achievementID, i)
-    if completed then
-      done = done + 1
-    end
-  end
-  return done, total
-end
-
 local function Build(mapID)
   local row = ns.Zones[mapID]
   local isCity = row ~= nil and row.kind == "city"
@@ -157,8 +140,8 @@ local function Build(mapID)
   end
 
   -- 4. Areas this character explored; no line for cities and Zephras Isle (P68).
-  if row ~= nil then
-    local done, total = CountExplored(row.achievement)
+  do
+    local done, total = ns.CountExplored(mapID)
     local text, isCompleted = ns.Logic.FormatExploredLine(done, total)
 
     if text ~= nil then

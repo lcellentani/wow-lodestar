@@ -429,6 +429,16 @@ function Logic.FormatExploredLine(done, total)
   return text, isComplete
 end
 
+-- done, total: the zone's explored areas and their number, nil or 0 without an achievement.
+-- pieces: its uncovered map pieces, trusted only when there are no areas to count: the game
+-- reports a piece in some zones the character never visited (P70).
+function Logic.IsZoneEntered(done, total, pieces)
+  if total ~= nil and total > 0 then
+    return done > 0
+  end
+  return pieces > 0
+end
+
 function Logic.IsCommandRunnable(access, devMode)
   local playerOrHidden = access == "player" or access == "hidden"
   return playerOrHidden or devMode == true

@@ -1308,6 +1308,26 @@ describe("FormatExploredLine", function()
   end)
 end)
 
+describe("IsZoneEntered", function()
+  it("is entered once one area is explored", function()
+    assert(Logic.IsZoneEntered(1, 12, 1) == true)
+  end)
+
+  it("is not entered with no area explored, even with an uncovered piece", function()
+    assert(Logic.IsZoneEntered(0, 12, 1) == false)
+  end)
+
+  it("uses the uncovered pieces for a zone with no achievement", function()
+    assert(Logic.IsZoneEntered(nil, nil, 10) == true)
+    assert(Logic.IsZoneEntered(nil, nil, 0) == false)
+  end)
+
+  it("uses the uncovered pieces when the achievement has no areas", function()
+    assert(Logic.IsZoneEntered(0, 0, 1) == true)
+    assert(Logic.IsZoneEntered(0, 0, 0) == false)
+  end)
+end)
+
 describe("IsCommandRunnable", function()
   it("accept a player command outside dev mode", function()
     local canRun = Logic.IsCommandRunnable("player", false)

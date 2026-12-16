@@ -33,7 +33,7 @@ Confirmed in game; details and probe results in `notes/beta-probes.md`.
 - Pins get an empty `CheckMouseButtonPassthrough`, and map size is followed through `EventRegistry`, not by hooking `Maximize`/`Minimize`; both keep combat free of taint (P42).
 - Pin templates have no `OnEnter`/`OnLeave`: `AcquirePin` asserts (P59-P60).
 - Quest-color yellow reaches 4 levels below the player (P35).
-- Discovery reads the game's fog of war (P44); addon textures load with alpha (P46).
+- The fog of war reports a piece as uncovered in some zones the character never visited (P70), so "entered a zone" counts the areas of its "Explore" achievement (`ns.IsZoneEntered`); an entrance's spot still reads the fog of war (P44); addon textures load with alpha (P46).
 - No zone shape fits the painted borders (Blizzard's highlight art cannot be tinted; grid and traced masks spill), so zones are marked with pins, not fills (P48-P51).
 
 ## Status
@@ -44,7 +44,6 @@ Confirmed in game; details and probe results in `notes/beta-probes.md`.
 - M4-M5 (overlays): steps 4.1-5.8 done: zone labels and threat pins (one skull-only pin for both map sizes, hand-set `labelX, labelY` for all 43 continent zones, `/ls place`), instance markers (one per door, revealed through the fog of war, `/ls reveal`; Ruins and Temple of Ahn'Qiraj share one) and the zone Tooltip on continent maps (name, faction icon, range, faction, explored areas, instances once the zone was entered; done 2026-12-02, P62; explored areas 2026-12-16, P69: counts the areas of the zone's "Explore" achievement, since its completed flag is account-wide, P68). Shen'dralas stays unlabeled until an in-game source gives its range.
 - Release pipeline: done 2026-11-28 (`notes/spec-release-pipeline.md`). A `v*` tag publishes a GitHub Release through the BigWigs packager; release builds show only player commands (`/ls dev` for the rest); steps under "Releasing" in the design doc. Latest: `v0.2.0-beta1` (pre-release).
 - Art pass 1 (threat pin, `notes/spec-art-threat-pin.md`): done 2026-12-08. A painted skull of stained bone, two layers per size (pre-colored bone + white tint layer), P66 passed (level-up recolor pending in play). New art follows the `lodestar-art` skill (`.claude/skills/lodestar-art/`, with its style bible).
-- Known bug: The Stockade and City of Dalaran show on characters who never went there, since the fog of war reports a piece of Elwynn Forest and Alterac Mountains as uncovered (P70); fix to decide.
 - Other candidates: a pin placement pass (skulls still touching markers and Questie icons), the instance markers' own art (next art pass, through the skill), the Forever zones' `faction` values (Mount Hyjal, Shen'dralas, Zephras Isle wait for a reliable source, since Wowhead may still be speculative for the new zones (2026-12-02); Riverglades set to Contested; the game gives no faction, P64), the M5 wrap-up.
-- Pending in game: `notes/todo-p54-pending-checks.md`, `notes/todo-p60-pending-checks.md`, `notes/todo-p62-pending-checks.md`, P66 check 9 (threat pin recolor at a level-up).
+- Pending in game: `notes/todo-p54-pending-checks.md`, `notes/todo-p60-pending-checks.md`, `notes/todo-p62-pending-checks.md`, P71 (`notes/spec-fix-zone-entered.md`), P66 check 9 (threat pin recolor at a level-up).
 - M7 (quest tracking): on hold since 2026-12-03. Dungeon quests dropped (the user relies on DungeonJournal); the rest is reassessed after the user plays with Questie for a while; see the doc's "Quest tracking".
