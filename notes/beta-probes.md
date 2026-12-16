@@ -77,6 +77,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P64 | zone PvP status API | [x] | 2026-12-02 | live; `GetZonePVPInfo` is nil; `C_PvP.GetZonePVPInfo` returns `friendly, false, Alliance` in Stormwind but nothing in open-world zones (Burning Steppes, Redridge): not usable for `faction` |
 | P65 | map pin sizes and scale (art pass 1) | [x] | 2026-12-07 | live; every map pin has effective scale 0.64 at minimum zoom (1 UI unit = 1.8 px at 3840x2160); Blizzard pins keep one size on both maps; our disc is the largest visible icon |
 | P67 | skull raid marker as a style reference (art pass 1) | [x] | 2026-12-07 | live; `Interface\TargetingFrame\UI-RaidTargetingIcon_8` loads (file ID 137008); bone-white painted skull with a cool violet edge |
+| P68 | zone exploration achievements | [~] | 2026-12-16 | live; per-area criteria with a completed flag (Badlands 8 of 14); an "Explore" achievement for every zone except Zephras Isle; per character or account-wide: pending |
 
 ## Confirmed APIs
 
@@ -2004,3 +2005,35 @@ Asked by the user in round 8 of the threat pin art pass (`notes/spec-art-threat-
 - Style facts, measured on the screenshot (the art itself is Blizzard's: a reference only, never copied or traced): about square (422 x 442 px at 256 UI units). A broad dome almost the full width; cheekbones jutting out as points at nose level; a sharp step in to a square jaw about 62% of the width, with three narrow tooth gaps open at the bottom edge; large eye sockets slanted down toward the nose; an inverted-V nose.
 - Paint: bone white (234, 233, 226) with cream shadows (202, 192, 163) and warm brown in the deepest gaps (35, 30, 18); volume from light and dark planes (lit dome and cheekbones, shadow under the brows and around the nose). The edge is a cool blue-violet, dark outside (about 66, 62, 112) and lavender inside (up to 155, 145, 215), not black.
 
+
+### P68: zone exploration achievements (Tooltip exploration line)
+
+For showing in the zone Tooltip how much of a zone the character has explored. Run 2026-12-16, live, one level 38 Alliance character in Ironforge; screenshots `screenshots/p68/p68-000.png`, `p68-001.png`.
+
+1. Functions exist:
+
+```
+/dump GetCategoryList~=nil, GetCategoryNumAchievements~=nil, GetAchievementInfo~=nil, GetAchievementNumCriteria~=nil, GetAchievementCriteriaInfo~=nil
+```
+
+2. Exploration achievements (ID, name, completed):
+
+```
+/run for _,c in ipairs(GetCategoryList()) do for i=1,(GetCategoryNumAchievements(c)) do local d,n,_,k=GetAchievementInfo(c,i) if n and n:find("Explore") then print(d,n,k) end end end
+```
+
+3. One zone's areas (765 = Badlands):
+
+```
+/run local a=765 for i=1,GetAchievementNumCriteria(a) do local n,_,d=GetAchievementCriteriaInfo(a,i) print(i,n,d) end
+```
+
+4. Step 3 on a character who has never been to Badlands: **pending**.
+
+- Step 1 passes: all five `true`.
+- Step 2: 43 zone achievements, one for every zone in `Data/Zones.lua` except Zephras Isle, plus Explore Azeroth 62053, Explore Eastern Kingdoms 62353, Explore Kalimdor 62355 and Explorer 62382.
+- Completed on this character: Hillsbrad Foothills 772, Loch Modan 779, Wetlands 841, Duskwood 778, Westfall 802, Redridge Mountains 780, Dun Morogh 627, Elwynn Forest 776.
+- Not completed, Eastern Kingdoms: Alterac Mountains 760, Arathi Highlands 761, Badlands 765, Blasted Lands 766, Burning Steppes 775, Deadwind Pass 777, Eastern Plaguelands 771, The Hinterlands 773, Riverglades 62354, Searing Gorge 774, Silverpine Forest 769, Stranglethorn Vale 781, Swamp of Sorrows 782, Tirisfal Glades 768, Western Plaguelands 770.
+- Not completed, Kalimdor: Ashenvale 845, Azshara 852, The Barrens 750, Darkshore 844, Desolace 848, Durotar 728, Dustwallow Marsh 850, Felwood 853, Feralas 849, Moonglade 855, Mount Hyjal 62356, Mulgore 736, Shen'dralas 63684, Silithus 856, Stonetalon Mountains 847, Tanaris 851, Teldrassil 842, Thousand Needles 846, Un'Goro Crater 854, Winterspring 857.
+- Step 3: 14 named areas, 8 completed. The Maker's Terrace, where this character stood on 2026-12-15 (P12), reads `true`.
+- Not known yet: whether the flags are per character or account-wide, and whether they change as soon as an area is discovered.
