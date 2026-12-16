@@ -77,7 +77,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P64 | zone PvP status API | [x] | 2026-12-02 | live; `GetZonePVPInfo` is nil; `C_PvP.GetZonePVPInfo` returns `friendly, false, Alliance` in Stormwind but nothing in open-world zones (Burning Steppes, Redridge): not usable for `faction` |
 | P65 | map pin sizes and scale (art pass 1) | [x] | 2026-12-07 | live; every map pin has effective scale 0.64 at minimum zoom (1 UI unit = 1.8 px at 3840x2160); Blizzard pins keep one size on both maps; our disc is the largest visible icon |
 | P67 | skull raid marker as a style reference (art pass 1) | [x] | 2026-12-07 | live; `Interface\TargetingFrame\UI-RaidTargetingIcon_8` loads (file ID 137008); bone-white painted skull with a cool violet edge |
-| P68 | zone exploration achievements | [~] | 2026-12-16 | live; per-area criteria with a completed flag (Badlands 8 of 14); an "Explore" achievement for every zone except Zephras Isle; per character or account-wide: pending |
+| P68 | zone exploration achievements | [~] | 2026-12-16 | live; per-area criteria with a completed flag (Badlands 8 of 14); an "Explore" achievement for every zone except Zephras Isle; the achievement's completed flag is account-wide, the areas of an unfinished one are per character; areas of one finished by another character: pending (5-7) |
 
 ## Confirmed APIs
 
@@ -2008,7 +2008,7 @@ Asked by the user in round 8 of the threat pin art pass (`notes/spec-art-threat-
 
 ### P68: zone exploration achievements (Tooltip exploration line)
 
-For showing in the zone Tooltip how much of a zone the character has explored. Run 2026-12-16, live, one level 38 Alliance character in Ironforge; screenshots `screenshots/p68/p68-000.png`, `p68-001.png`.
+For showing in the zone Tooltip how much of a zone the character has explored. Run 2026-12-16, live, on a level 38 Alliance character in Ironforge (`screenshots/p68/p68-000.png`, `p68-001.png`) and a level 6 Horde character in Tirisfal Glades (`p68-002.png`, `p68-003.png`).
 
 1. Functions exist:
 
@@ -2028,7 +2028,25 @@ For showing in the zone Tooltip how much of a zone the character has explored. R
 /run local a=765 for i=1,GetAchievementNumCriteria(a) do local n,_,d=GetAchievementCriteriaInfo(a,i) print(i,n,d) end
 ```
 
-4. Step 3 on a character who has never been to Badlands: **pending**.
+4. Steps 1-3 on the level 6 character, who has never been to Badlands.
+
+5. **Pending.** On the level 6 character, the areas of a zone only the other character finished (776 = Elwynn Forest):
+
+```
+/run local a=776 for i=1,GetAchievementNumCriteria(a) do local n,_,d=GetAchievementCriteriaInfo(a,i) print(i,n,d) end
+```
+
+6. **Pending.** On the level 6 character, who earned it (expected from the annotations: `wasEarnedByMe`, `earnedBy`, `isStatistic`):
+
+```
+/dump select(13, GetAchievementInfo(776))
+```
+
+7. **Pending.** On the level 6 character, a zone it is exploring (768 = Tirisfal Glades):
+
+```
+/run local a=768 for i=1,GetAchievementNumCriteria(a) do local n,_,d=GetAchievementCriteriaInfo(a,i) print(i,n,d) end
+```
 
 - Step 1 passes: all five `true`.
 - Step 2: 43 zone achievements, one for every zone in `Data/Zones.lua` except Zephras Isle, plus Explore Azeroth 62053, Explore Eastern Kingdoms 62353, Explore Kalimdor 62355 and Explorer 62382.
@@ -2036,4 +2054,5 @@ For showing in the zone Tooltip how much of a zone the character has explored. R
 - Not completed, Eastern Kingdoms: Alterac Mountains 760, Arathi Highlands 761, Badlands 765, Blasted Lands 766, Burning Steppes 775, Deadwind Pass 777, Eastern Plaguelands 771, The Hinterlands 773, Riverglades 62354, Searing Gorge 774, Silverpine Forest 769, Stranglethorn Vale 781, Swamp of Sorrows 782, Tirisfal Glades 768, Western Plaguelands 770.
 - Not completed, Kalimdor: Ashenvale 845, Azshara 852, The Barrens 750, Darkshore 844, Desolace 848, Durotar 728, Dustwallow Marsh 850, Felwood 853, Feralas 849, Moonglade 855, Mount Hyjal 62356, Mulgore 736, Shen'dralas 63684, Silithus 856, Stonetalon Mountains 847, Tanaris 851, Teldrassil 842, Thousand Needles 846, Un'Goro Crater 854, Winterspring 857.
 - Step 3: 14 named areas, 8 completed. The Maker's Terrace, where this character stood on 2026-12-15 (P12), reads `true`.
-- Not known yet: whether the flags are per character or account-wide, and whether they change as soon as an area is discovered.
+- Step 4: the list of achievements reads the same on both characters, with the same eight zones completed, so the achievement's completed flag is account-wide. The 14 Badlands areas all read `false` on the level 6 character (8 `true` on the other), so the areas of an unfinished achievement are per character.
+- Not known yet: what the areas read once another character has finished the achievement (5-7), and whether a flag changes as soon as its area is discovered.
