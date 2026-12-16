@@ -80,7 +80,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P68 | zone exploration achievements | [x] | 2026-12-16 | live; per-area criteria with a completed flag (Badlands 8 of 14); an "Explore" achievement for every zone except Zephras Isle; the achievement's completed flag is account-wide, its areas are per character, also when another character finished it: count the areas, ignore the flag |
 | P69 | explored areas in the zone Tooltip | [x] | 2026-12-16 | live; all pass; the count follows a new discovery and is per character |
 | P70 | zones that read as entered without a visit | [x] | 2026-12-16 | live; the fog of war reports one uncovered piece in Elwynn Forest, Alterac Mountains and Moonglade on a character who never went there, so The Stockade and City of Dalaran show too early; fixed in `notes/spec-fix-zone-entered.md` |
-| P71 | the zone-entered fix in game | [ ] | | checks in `notes/spec-fix-zone-entered.md` |
+| P71 | the zone-entered fix in game | [~] | 2026-12-16 | live; markers right on both characters (1, 3 for the markers, 5); the Tooltips (2, 3) and `/ls reveal` (4) not seen yet |
 
 ## Confirmed APIs
 
@@ -2120,3 +2120,13 @@ Result (2026-12-16, live, level 6 Horde character; screenshot `screenshots/p69/p
 
 - Tirisfal Glades (1420) is where the character plays. Moonglade (1450) is a third zone like Elwynn Forest and Alterac Mountains; it holds no instance, so nothing shows too early there. The Forever zones (2482, 2521, 2548, 2652) are outside this range and not checked.
 - Not known: why these pieces are uncovered.
+
+### P71: the zone-entered fix in game
+
+Checks from `notes/spec-fix-zone-entered.md`. Run 2026-12-16, live, both continents, small and maximized map, on the level 6 Horde and the level 38 Alliance character; screenshots in `screenshots/p71/`, named by level, continent (`e`, `k`) and map size.
+
+- 1 passes: on the level 6 character Eastern Kingdoms has one marker, Ruins of Lordaeron; The Stockade and City of Dalaran are gone. Kalimdor has none.
+- 3, markers pass: on the level 38 character Eastern Kingdoms has the same ten visible markers as before the fix (`p69-001.png`), The Stockade and City of Dalaran included (Hall of Thanes sits under the player arrow in both). Kalimdor has five: Blackfathom Deeps, Maraudon, Wailing Caverns, Razorfen Kraul, Razorfen Downs (no earlier screenshot to compare).
+- 5 passes: all eight maps draw, with no error shown.
+- Also settles P60's city rule: The Stockade, Hall of Thanes and Ragefire Chasm stay hidden on the continent map for a character who never entered their zones.
+- Not seen yet: 2 and the Tooltip half of 3 (no Tooltip in the screenshots), 4 (`/ls reveal`).

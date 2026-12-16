@@ -13,7 +13,9 @@ Still to check:
 
 Measured already (meeting stones, P12): The Deadmines, The Stockade, Ragefire Chasm, Wailing Caverns (2026-12-06), Uldaman (2026-12-15) and the Forever dungeons with a position.
 
-## [ ] Check 5, second half: a city's entrance for a character who never entered its zone
+## [x] Check 5, second half: a city's entrance for a character who never entered its zone
+
+Passed 2026-12-16 on the continent maps, after the zone-entered fix (P71).
 
 With reveal off, a character who has never been in Durotar (or Elwynn Forest, Dun Morogh, Tirisfal Glades) sees no marker for Ragefire Chasm (or the Stockade, Hall of Thanes, Ruins of Lordaeron) on the city map or the continent. A new character on the other faction is the easy case.
 
