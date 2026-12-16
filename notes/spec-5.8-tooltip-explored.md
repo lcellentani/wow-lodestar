@@ -1,6 +1,6 @@
 # Step 5.8: explored areas in the zone Tooltip
 
-Status: built 2026-12-16 and checked in game (P69); check 4 pending in play (`notes/todo-p69-pending-checks.md`). Plan: `notes/plan-5.8-tooltip-explored.md`.
+Status: done 2026-12-16, all checks passed (P69). Plan: `notes/plan-5.8-tooltip-explored.md`.
 Evidence: P68 (achievement APIs), P59 (cities have no fog of war), P61-P62 (Tooltip).
 
 ## Why

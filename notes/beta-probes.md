@@ -78,7 +78,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P65 | map pin sizes and scale (art pass 1) | [x] | 2026-12-07 | live; every map pin has effective scale 0.64 at minimum zoom (1 UI unit = 1.8 px at 3840x2160); Blizzard pins keep one size on both maps; our disc is the largest visible icon |
 | P67 | skull raid marker as a style reference (art pass 1) | [x] | 2026-12-07 | live; `Interface\TargetingFrame\UI-RaidTargetingIcon_8` loads (file ID 137008); bone-white painted skull with a cool violet edge |
 | P68 | zone exploration achievements | [x] | 2026-12-16 | live; per-area criteria with a completed flag (Badlands 8 of 14); an "Explore" achievement for every zone except Zephras Isle; the achievement's completed flag is account-wide, its areas are per character, also when another character finished it: count the areas, ignore the flag |
-| P69 | explored areas in the zone Tooltip | [~] | 2026-12-16 | live; 1-3 and 5 pass; 4 (the count after a discovery) pending in play, `notes/todo-p69-pending-checks.md` |
+| P69 | explored areas in the zone Tooltip | [x] | 2026-12-16 | live; all pass; the count follows a new discovery and is per character |
 | P70 | zones that read as entered without a visit | [ ] | | a level 6 Horde character sees The Stockade and City of Dalaran (found in P69) |
 
 ## Confirmed APIs
@@ -2070,13 +2070,13 @@ Checks from `notes/spec-5.8-tooltip-explored.md`. Run 2026-12-16, live, Eastern 
 - 1 passes: Badlands reads `Explored 8/14` in white, the same count as P68.
 - 2 passes: Elwynn Forest reads `Explored` in green, no numbers, on the level 38 character, and `Explored 0/12` in white on the level 6 one, although the account has the achievement.
 - 3 passes: Stormwind City has no explored line; name, faction and The Stockade are unchanged. Zephras Isle cannot be hovered: it is reached only from the map's drop-down menu, so it never gets a Tooltip (user).
-- 4 pending, in play: the count goes up after a "Discovered..." message. Tirisfal Glades reads `Explored 3/16` on the level 6 character, the same three areas as in P68, so no new discovery has been seen yet.
+- 4 passes: on the level 6 character Tirisfal Glades read `Explored 3/16` (`p69-005.png`, 23:14), then `Explored 4/16` (`p69-007.png`, 23:19) after the area east of Brill was discovered (circled on the zone map, `p69-006.png`).
 - 5 passes: with instances below, the separator sits between the explored line and the instances (Badlands, Elwynn Forest), and in its usual place without the line (Stormwind City). Loch Modan, with no instances, ends on the explored line with no separator.
 - Seen along the way: at its measured position (P12, 2026-12-15) Uldaman's marker sits just above the Badlands threat pin, close to touching it; for the pin placement pass.
 
 ### P70: zones that read as entered without a visit
 
-Found in the P69 screenshots: on the level 6 Horde character the Elwynn Forest Tooltip lists The Stockade, and the map shows markers for The Stockade and City of Dalaran, although Elwynn Forest reads 0 of 12 areas explored. `/ls reveal` was not on: Gnomeregan, the Deadmines and Shadowfang Keep have no marker. The rules (design doc, "Discovery") are `GetExploredMapTextures(1429)` having a piece, and `GetExploredAreaIDsAtPosition` returning an area at Dalaran's position. Either the character has been there, or the fog of war is lifted there without a visit. To run on that character:
+Found in the P69 screenshots: on the level 6 Horde character the Elwynn Forest Tooltip lists The Stockade, and the map shows markers for The Stockade and City of Dalaran, although Elwynn Forest reads 0 of 12 areas explored. `/ls reveal` was not on: Gnomeregan, the Deadmines and Shadowfang Keep have no marker. The rules (design doc, "Discovery") are `GetExploredMapTextures(1429)` having a piece, and `GetExploredAreaIDsAtPosition` returning an area at Dalaran's position. The character has never been to either place (user, 2026-12-16), so the two calls must be returning something there without a visit. To run on that character:
 
 1. Explored pieces of Elwynn Forest, Alterac Mountains, Dun Morogh, Badlands:
 

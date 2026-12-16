@@ -4,7 +4,7 @@
 |-------|-------|
 | **Spec** | `notes/spec-5.8-tooltip-explored.md` |
 | **Date** | 2026-12-16 |
-| **Status** | Done (4/4 tasks); P69 check 4 pending in play |
+| **Status** | Done (4/4 tasks) |
 
 **Goal:** the zone Tooltip shows how many of a zone's areas this character has explored.
 
