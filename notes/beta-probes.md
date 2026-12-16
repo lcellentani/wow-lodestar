@@ -79,7 +79,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P67 | skull raid marker as a style reference (art pass 1) | [x] | 2026-12-07 | live; `Interface\TargetingFrame\UI-RaidTargetingIcon_8` loads (file ID 137008); bone-white painted skull with a cool violet edge |
 | P68 | zone exploration achievements | [x] | 2026-12-16 | live; per-area criteria with a completed flag (Badlands 8 of 14); an "Explore" achievement for every zone except Zephras Isle; the achievement's completed flag is account-wide, its areas are per character, also when another character finished it: count the areas, ignore the flag |
 | P69 | explored areas in the zone Tooltip | [x] | 2026-12-16 | live; all pass; the count follows a new discovery and is per character |
-| P70 | zones that read as entered without a visit | [ ] | | a level 6 Horde character sees The Stockade and City of Dalaran (found in P69) |
+| P70 | zones that read as entered without a visit | [x] | 2026-12-16 | live; the fog of war reports one uncovered piece in Elwynn Forest and one in Alterac Mountains on a character who never went there, so The Stockade and City of Dalaran show too early; fix to decide |
 
 ## Confirmed APIs
 
@@ -2089,3 +2089,19 @@ Found in the P69 screenshots: on the level 6 Horde character the Elwynn Forest T
 ```
 /dump C_MapExplorationInfo.GetExploredAreaIDsAtPosition(1416, CreateVector2D(0.089, 0.577))
 ```
+
+Result (2026-12-16, live, level 6 Horde character; screenshot `screenshots/p69/p69-008.png`):
+
+```
+1429 1
+1416 1
+1426 nil
+1418 nil
+[1]={ [1]=279 }
+```
+
+- Elwynn Forest (1429) and Alterac Mountains (1416) each have one uncovered piece, and Dalaran's position reads as explored (area 279), although the character never went there. Dun Morogh (1426) and Badlands (1418) have none.
+- So P44's "entered a zone = any explored piece" does not hold everywhere: it was checked only against Tanaris. Lodestar's code does what its rule says; the rule is wrong for these zones.
+- An unexplored zone returns `nil`, not an empty table (left open in P44 and P59).
+- The "Explore" achievement's areas are right here: Elwynn Forest reads 0 of 12 (P68, P69).
+- Not known: why these two pieces are uncovered, and whether other zones have one.
