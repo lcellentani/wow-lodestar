@@ -1,6 +1,6 @@
 # Step 5.8: explored areas in the zone Tooltip
 
-Status: draft, 2026-12-16, waiting for the user's approval.
+Status: approved by the user, 2026-12-16. Plan: `notes/plan-5.8-tooltip-explored.md`.
 Evidence: P68 (achievement APIs), P59 (cities have no fog of war), P61-P62 (Tooltip).
 
 ## Why
