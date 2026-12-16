@@ -4,7 +4,7 @@
 |-------|-------|
 | **Spec** | `notes/spec-5.8-tooltip-explored.md` |
 | **Date** | 2026-12-16 |
-| **Status** | In progress (1/4 tasks) |
+| **Status** | Done (4/4 tasks); P69 check 4 pending in play |
 
 **Goal:** the zone Tooltip shows how many of a zone's areas this character has explored.
 
@@ -51,7 +51,7 @@ Cases that are easy to miss, and the task that covers each:
 
 **Produces:** two values, `text` and `isComplete`. Returns `nil` when there is no line to show.
 
-- [ ] **Step 1: failing tests**, in `describe("FormatExploredLine", ...)`:
+- [x] **Step 1: failing tests**, in `describe("FormatExploredLine", ...)`:
 
 | Test | `done, total` | `text` | `isComplete` |
 | --- | --- | --- | --- |
@@ -62,9 +62,9 @@ Cases that are easy to miss, and the task that covers each:
 | returns nil when there is no total | `nil, nil` | `nil` | not checked |
 
   Hint: catch both values with `local text, isComplete = Logic.FormatExploredLine(8, 14)`.
-- [ ] **Step 2:** run `.\scripts\check.ps1`. Expected: the five tests fail because `FormatExploredLine` is nil.
-- [ ] **Step 3:** write the function. Hint: handle the `nil` cases first, because comparing `nil` with a number raises an error.
-- [ ] **Step 4:** `.\scripts\check.ps1` passes. Claude reviews, then commit: `[T2] feat(logic): FormatExploredLine`.
+- [x] **Step 2:** run `.\scripts\check.ps1`. Expected: the five tests fail because `FormatExploredLine` is nil.
+- [x] **Step 3:** write the function. Hint: handle the `nil` cases first, because comparing `nil` with a number raises an error.
+- [x] **Step 4:** `.\scripts\check.ps1` passes. Claude reviews, then commit: `[T2] feat(logic): FormatExploredLine`.
 
 ### Task 3: the line in the Tooltip [T2, user]
 
@@ -72,21 +72,21 @@ Cases that are easy to miss, and the task that covers each:
 
 **Consumes:** `row.achievement` (Task 1), `Logic.FormatExploredLine` (Task 2).
 
-- [ ] **Step 1:** add a local function `CountExplored(achievementID)` above `Build`. It returns `done, total`, or nothing when `achievementID` is `nil`. Hint: loop from 1 to `GetAchievementNumCriteria(achievementID)`; `local _, _, completed = GetAchievementCriteriaInfo(achievementID, i)` picks the third value.
-- [ ] **Step 2:** in `Build`, between the faction (3) and the instances (4), add the line. `row` can be `nil` for a map that is not in `ns.Zones`.
+- [x] **Step 1:** add a local function `CountExplored(achievementID)` above `Build`. It returns `done, total`, or nothing when `achievementID` is `nil`. Hint: loop from 1 to `GetAchievementNumCriteria(achievementID)`; `local _, _, completed = GetAchievementCriteriaInfo(achievementID, i)` picks the third value.
+- [x] **Step 2:** in `Build`, between the faction (3) and the instances (4), add the line. `row` can be `nil` for a map that is not in `ns.Zones`.
   - White (`1, 1, 1`) while areas are left, green (`0.25, 0.75, 0.25`) when complete. Keep the green in a constant at the top of the file, since it may be tuned in game.
   - Add 1 to `lines` only when the line is shown: `AddSeparatorLine` uses it to find its place.
-- [ ] **Step 3:** renumber the instances comment to 5, and add the explored count to the file's header comment.
-- [ ] **Step 4:** `.\scripts\check.ps1` passes. Claude reviews.
-- [ ] **Step 5:** quick look in game after `/reload`: hover Badlands on Eastern Kingdoms. Expected: an `Explored` line and no Lua error. Commit: `[T2] feat(tooltip): explored areas of the hovered zone`.
+- [x] **Step 3:** renumber the instances comment to 5, and add the explored count to the file's header comment.
+- [x] **Step 4:** `.\scripts\check.ps1` passes. Claude reviews.
+- [x] **Step 5:** quick look in game after `/reload`: hover Badlands on Eastern Kingdoms. Expected: an `Explored` line and no Lua error. Commit: `[T2] feat(tooltip): explored areas of the hovered zone`.
 
 ### Task 4: P69 in game, then the docs [T4, Claude; the user runs the checks]
 
 **Files:** `notes/beta-probes.md`, the design doc, `CLAUDE.md`, the spec and this plan
 
-- [ ] **Step 1:** the user runs the five P69 checks in the spec. Check 4 (the count goes up after a "Discovered..." message) can wait for normal play; if it does, it goes in a `notes/todo-p69-pending-checks.md`.
-- [ ] **Step 2:** record P69 in `notes/beta-probes.md`.
-- [ ] **Step 3:** update the design doc: the zone tooltip row in "Feature set", the zone fields in the data model, and the Tooltip module spec.
-- [ ] **Step 4:** update the status in `CLAUDE.md`, the spec and this plan. Commit: `[T4] docs: step 5.8 done, explored areas in the Tooltip`.
+- [x] **Step 1:** the user runs the five P69 checks in the spec. Check 4 (the count goes up after a "Discovered..." message) can wait for normal play; if it does, it goes in a `notes/todo-p69-pending-checks.md`.
+- [x] **Step 2:** record P69 in `notes/beta-probes.md`.
+- [x] **Step 3:** update the design doc: the zone tooltip row in "Feature set", the zone fields in the data model, and the Tooltip module spec.
+- [x] **Step 4:** update the status in `CLAUDE.md`, the spec and this plan. Commit: `[T4] docs: step 5.8 done, explored areas in the Tooltip`.
 
 **Rollback:** revert the Task 3 commit; the data and the `Logic` function have no effect without it.
