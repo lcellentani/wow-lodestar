@@ -8,6 +8,13 @@ trim_trailing_whitespace = true
 [*.lua]
 indent_style = space
 indent_size = 2
+# For the Lua language server's formatter (Zed, on save): leave hand-made line breaks,
+# comment spacing and table columns alone.
+continuation_indent = 2
+align_continuous_inline_comment = false
+space_before_inline_comment = keep
+align_array_table = false
+max_line_length = unset
 
 [*.{toc,xml}]
 indent_style = space

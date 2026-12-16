@@ -18,6 +18,7 @@ local addonName, ns = ...
 -- neighbors: uiMapIDs of the zones sharing a border; zone: for a city, the zone around it
 -- faction: "Alliance" | "Horde" | "Contested" | "" (unknown, fill in game); kind: "zone" | "city"
 -- achievement: every zone but Zephras Isle, which has none; never on a city
+---@format disable-next
 ns.Zones = {
   -- Kalimdor (1414)
   [1411] = { min = 1,  max = 14, faction = "Horde",     kind = "zone", achievement = 728, labelX = 0.585, labelY = 0.487, neighbors = { 1413, 1440, 1447 } },  -- Durotar, forever, group finder P33
