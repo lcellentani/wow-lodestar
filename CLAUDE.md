@@ -32,6 +32,7 @@ Confirmed in game; details and probe results in `notes/beta-probes.md`.
 - Forever's UI is Mainline and has no `MapCanvasPinTemplate`: pin templates in `Pins.xml` are plain virtual frames (P36).
 - Pins get an empty `CheckMouseButtonPassthrough`, and map size is followed through `EventRegistry`, not by hooking `Maximize`/`Minimize`; both keep combat free of taint (P42).
 - Pin templates have no `OnEnter`/`OnLeave`: `AcquirePin` asserts (P59-P60).
+- The map sets a pin's frame level from its level type at each acquire; the default (2000) sits under the explored-area art (2002), which hides pins on zone maps, so pins that must show there take a type through `UseFrameLevelType` in `OnLoad` (instance markers: `PIN_FRAME_LEVEL_DUNGEON_ENTRANCE`, 2015; P72-P73).
 - Quest-color yellow reaches 4 levels below the player (P35).
 - The fog of war reports a piece as uncovered in some zones the character never visited (P70), so "entered a zone" counts the areas of its "Explore" achievement (`ns.IsZoneEntered`); an entrance's spot still reads the fog of war (P44); addon textures load with alpha (P46).
 - No zone shape fits the painted borders (Blizzard's highlight art cannot be tinted; grid and traced masks spill), so zones are marked with pins, not fills (P48-P51).

@@ -60,7 +60,9 @@
        sets the Icon's atlas (Dungeon or Raid, P41). No enableMouse attribute: OnLoad turns
        mouse motion on and clicks off, so clicks reach the map (P59). No OnEnter/OnLeave
        scripts: for a pin with mouse motion on, AcquirePin asserts it has none and sets its
-       own, which call the mixin's OnMouseEnter/OnMouseLeave (P60, 2026-11-22). -->
+       own, which call the mixin's OnMouseEnter/OnMouseLeave (P60, 2026-11-22). OnLoad also
+       gives the pin the PIN_FRAME_LEVEL_DUNGEON_ENTRANCE type (2015): at the default level
+       (2000) the explored-area art (2002) hid the markers on zone maps (P72, 2026-12-20). -->
   <Frame name="LodestarInstancePinTemplate" mixin="LodestarInstancePinMixin" virtual="true">
     <Size x="20" y="20"/>
     <Layers>

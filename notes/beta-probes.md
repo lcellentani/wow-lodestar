@@ -82,6 +82,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P70 | zones that read as entered without a visit | [x] | 2026-12-16 | live; the fog of war reports one uncovered piece in Elwynn Forest, Alterac Mountains and Moonglade on a character who never went there, so The Stockade and City of Dalaran show too early; fixed in `notes/spec-fix-zone-entered.md` |
 | P71 | the zone-entered fix in game | [x] | 2026-12-16 | live; all pass on both characters |
 | P72 | instance markers hidden on zone maps | [x] | 2026-12-20 | live; the explored-area art (level 2002) covers our markers (2000); `PIN_FRAME_LEVEL_DUNGEON_ENTRANCE` gives 2015, above it |
+| P73 | the instance frame level fix in game | [x] | 2026-12-20 | live; all pass |
 
 ## Confirmed APIs
 
@@ -2145,3 +2146,15 @@ Reported 2026-12-20, live, Alliance character in Stormwind City: on zone maps th
 - `IsMouseOver` on regions works from `/run` (new).
 - Frame level manager (`probes-013`): `WorldMapFrame.GetPinFrameLevelsManager`, and `UseFrameLevelType` and `ApplyFrameLevel` on `LodestarInstancePinMixin` (inherited from `MapCanvasPinMixin`), all exist. The manager holds `definitions`, `topMostDefinition`, `minLevel`, `maxLevel` and the functions `GetValidFrameLevel`, `GetFrameLevelStart`, `GetFrameLevelRange`, `AddFrameLevel`, `AddDefinition`, `InsertFrameLevelAbove`, `InsertFrameLevelBelow`, `SetOverride`, `ClearOverride`, `ValidateContiguous`, `Initialize`. `GetValidFrameLevel` gives `PIN_FRAME_LEVEL_DEFAULT` 2000 (our markers' level today), `PIN_FRAME_LEVEL_FOG_OF_WAR` 2006, `PIN_FRAME_LEVEL_DUNGEON_ENTRANCE` 2015, `PIN_FRAME_LEVEL_AREA_POI` 2023.
 - Fix chosen: the instance pin takes the `PIN_FRAME_LEVEL_DUNGEON_ENTRANCE` type (2015, above every covering layer up to the highlight at 2009, the level the map keeps for dungeon entrances). In-game check: P73.
+
+### P73: the instance frame level fix in game
+
+Checks from P72's fix: `LodestarInstancePinMixin:OnLoad` calls `UseFrameLevelType("PIN_FRAME_LEVEL_DUNGEON_ENTRANCE")` (`4273f40`). Run 2026-12-20, live, after a `/reload`; all pass (user, no screenshots).
+
+1. Passes: The Drowned City shows on Stranglethorn Vale and The Deadmines on Westfall, as do the other discovered zone dungeons.
+2. Passes: every marker reports frame level 2015.
+3. Passes: continent and city markers look as before (Eastern Kingdoms, Stormwind City).
+4. Passes: hover shows the tooltip; a click still opens the zone on a continent and goes back up on a zone map.
+5. Passes: in combat, opening, resizing and hovering give no error and no blocked action.
+
+- `UseFrameLevelType` on a `MapCanvasPinMixin` pin, set once in `OnLoad`, is applied by the map at acquire (confirmed by check 2).
