@@ -81,6 +81,7 @@ Before the addon exists, run the `/dump` lines below (copy them from here and pa
 | P69 | explored areas in the zone Tooltip | [x] | 2026-12-16 | live; all pass; the count follows a new discovery and is per character |
 | P70 | zones that read as entered without a visit | [x] | 2026-12-16 | live; the fog of war reports one uncovered piece in Elwynn Forest, Alterac Mountains and Moonglade on a character who never went there, so The Stockade and City of Dalaran show too early; fixed in `notes/spec-fix-zone-entered.md` |
 | P71 | the zone-entered fix in game | [x] | 2026-12-16 | live; all pass on both characters |
+| P72 | instance markers hidden on zone maps | [ ] | 2026-12-20 | live; covered by the map's own full-map layers (levels 2002-2009) above ours (2000); fix needs the frame level manager, being probed |
 
 ## Confirmed APIs
 
@@ -2131,3 +2132,14 @@ Checks from `notes/spec-fix-zone-entered.md`. Run 2026-12-16, live, both contine
 - 5 passes: all eight maps draw, with no error shown.
 - Also settles P60's city rule: The Stockade, Hall of Thanes and Ragefire Chasm stay hidden on the continent map for a character who never entered their zones.
 - 2, the Tooltip half of 3, and 4 pass (confirmed by the user, no screenshots): no instances listed for Elwynn Forest and Stormwind City on the level 6 character, five for Tirisfal Glades; Badlands still shows its count and Uldaman on the level 38 one; `/ls reveal` shows every entrance.
+
+### P72: instance markers hidden on zone maps
+
+Reported 2026-12-20, live, Alliance character in Stormwind City: on zone maps the dungeon markers the character discovered do not show (The Drowned City on Stranglethorn Vale, The Deadmines on Westfall), while Zul'Gurub's raid marker on Stranglethorn Vale does. The same markers show on the Eastern Kingdoms map, and dungeons inside cities show on the city maps (The Stockade, Hall of Thanes). Same result with only Lodestar enabled. Screenshots `screenshots/probes/probes-002` to `probes-010`.
+
+- Not discovery: `C_MapExplorationInfo.GetExploredAreaIDsAtPosition` gives `{104}` at The Drowned City (0.217, 0.277) and `{19}` at Zul'Gurub (0.537, 0.172) on map 1434 (`probes-005`).
+- The marker exists: hovering its spot shows its tooltip (`probes-006`). `EnumeratePinsByTemplate("LodestarInstancePinTemplate")` lists The Drowned City and Zul'Gurub with the same values: visible, alpha 1, frame level 2000, 24x24, strata MEDIUM, effective alpha 1 (`probes-007`, `-009`). Their icons are the same too: visible, atlas `Dungeon` or `Raid`, alpha 1, layer ARTWORK, width 24; same for The Stockade on Stormwind City, which shows (`probes-008`).
+- Covered: `SetFrameStrata("TOOLTIP")` on the markers makes The Drowned City's ring appear (`probes-009`).
+- What covers it: the pins under the cursor at The Drowned City (`pinPools`, `EnumerateActive`, `IsMouseOver`, `probes-010`), all visible, MEDIUM, 1002 wide (the whole map) except ours: `MapExplorationPinTemplate` 2002, `FogOfWarPinTemplate` 2006, `QuestBlobPinTemplate` 2007, `ScenarioBlobPinTemplate` 2008, `MapHighlightPinTemplate` 2009, `GroupMembersPinTemplate` 2920; `LodestarInstancePinTemplate` 2000. Our marker takes the lowest level and the explored-area art is drawn over it; continent and city maps have no such art over the markers. Why Zul'Gurub's marker escapes is not known (likely transparent art at its spot).
+- `IsMouseOver` on regions works from `/run` (new).
+- Next: probe the map's frame level manager (`GetPinFrameLevelsManager`, `UseFrameLevelType`, `GetValidFrameLevel`) so the marker can take a level above these layers.
