@@ -18,6 +18,7 @@ The design doc is the source of truth: `docs/Lodestar – WoW Forever Map Addon 
 - No new globals except those allowed by the doc's "One namespace" rule (`LodestarDB`, slash command globals, `LodestarTooltip`, `LodestarCopyFrame`, `Lodestar...PinMixin`). Every allowed global is listed in `.luacheckrc`.
 - Game-independent logic goes in `Logic.lua` with no WoW API calls, and gets unit tests.
 - Evidence rule: use only WoW APIs confirmed in `notes/beta-probes.md`. If an API is not confirmed there, ask the user to probe it; do not guess. The WoW API annotations in `tools/wow-api` (Zed autocomplete) describe Retail/Classic, not Forever, and are not evidence.
+- Reading reference: the `forever` branch of [Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source) mirrors Forever's own Blizzard UI Lua/XML (and `Blizzard_APIDocumentation`). Read it to find candidates and plan probes; it is still not evidence, and nothing from it is copied into the repo.
 - When an API is confirmed or used, add it to `read_globals` in `.luacheckrc`.
 - Map overlays are data providers with pins from `Pins.xml`; never create frames or FontStrings inside `OnUpdate` or per map refresh.
 - No taint: never replace or reassign Blizzard functions or fields; use `hooksecurefunc` or `HookScript`; `SetScript` only on our own frames.

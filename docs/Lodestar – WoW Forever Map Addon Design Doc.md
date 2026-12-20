@@ -600,7 +600,7 @@ M1 is done when `scripts/check.ps1` passes on a starter `Logic.lua` with one sam
 - **Pure-logic file.** Put game-independent code (difficulty color, data lookup, override merge, zone-to-parent projection, coordinate formatting) in `Logic.lua` with no WoW calls. It is unit tested outside the game with `tests/run.lua` and a standalone Lua 5.1.
 - **Static analysis.** Run `luacheck` with a WoW globals config; it catches accidental globals and typos, which are the most common Lua bug for C++ developers.
 - **Evidence rule.** Claude Code must not guess an API. If a function is not confirmed in `notes/beta-probes.md`, it asks you to probe it first.
-- **API reference.** Use the community mirror of Blizzard's UI source for the nearest Classic branch; Forever's own branch may not exist yet, so the in-game probes are the authority.
+- **API reference** *(revised 2026-12-20)*. The community mirror of Blizzard's UI source, [Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source), has a `forever` branch (and `forever_ptr`), kept up to date by a bot from the client's own exported Lua and XML. Read it to learn how Forever's default UI works (map canvas, data providers, pin frame levels, templates) and, in `Blizzard_APIDocumentation`, which C API functions exist and what they take. It is a reading reference, not evidence: it says what to probe and shortens the guesswork, but an API is confirmed only by a probe in `notes/beta-probes.md`, since the snapshot can lag the client and C-side behavior is not in the Lua. The code is Blizzard's: never copy it into the repo.
 
 **Lua for C++ developers**
 
