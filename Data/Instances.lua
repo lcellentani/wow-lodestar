@@ -50,7 +50,7 @@ ns.Instances = {
   { name = "Ruins of Lordaeron", map = 1458, x = 0.707, y = 0.178, min = 15, max = 22, kind = "dungeon" },  -- Undercity (guides said Tirisfal Glades); levels P33, its meeting stone 2026-10-19 (P12)
   { name = "Excavation Site: Wetlands", map = 1437, x = 0.536, y = 0.660, min = 26, max = 33, kind = "dungeon" },  -- Wetlands; levels P33, position of its meeting stone by Thelgen Rock 2026-10-19 (P12), portal nearby
   { name = "City of Dalaran", map = 1416, x = 0.089, y = 0.577, min = 28, max = 35, kind = "dungeon" },  -- Alterac Mountains; levels P33, its meeting stone 2026-10-19 (P12, P34)
-  { name = "The Drowned City", map = 1434, min = 35, max = 42, kind = "dungeon" },  -- Stranglethorn Vale (guides); levels live group finder (P49)
+  { name = "The Drowned City", map = 1434, x = 0.217, y = 0.277, min = 35, max = 42, kind = "dungeon" },  -- Stranglethorn Vale; levels live group finder (P49); its meeting stone 2026-12-20 (P12)
   { name = "Krol'dok Stronghold", map = 2548, min = 40, max = 47, kind = "dungeon" },  -- Riverglades (guides); levels live group finder (P49)
   { name = "Alcaz Prison", map = 1445, min = 48, max = 55, kind = "dungeon" },  -- Dustwallow Marsh (guides); name and levels live group finder (P49)
   { name = "The Shaper's Terrace", map = 1449, min = 58, max = 60, kind = "dungeon" },  -- Un'Goro Crater (guides); name and levels live group finder (P49)
