@@ -22,9 +22,14 @@ local KIND_ATLAS = { dungeon = "Dungeon", raid = "Raid" } -- P41
 LodestarInstancePinMixin = CreateFromMixins(MapCanvasPinMixin)
 
 -- Once per pin, from the template's OnLoad: hover works, clicks reach the map (P59).
+-- The map sets the frame level from the pin's type at each acquire; the default (2000)
+-- sat under the explored-area art (2002), which hid markers on zone maps, so the pin
+-- takes the dungeon entrance level (2015), above the map's art layers (P72).
 function LodestarInstancePinMixin:OnLoad()
   self:SetMouseMotionEnabled(true)
   self:SetMouseClickEnabled(false)
+
+  self:UseFrameLevelType("PIN_FRAME_LEVEL_DUNGEON_ENTRANCE")
 end
 
 -- group comes from Logic.GroupByPosition; x, y are already projected by the module;
